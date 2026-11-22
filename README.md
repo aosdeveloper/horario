@@ -1,0 +1,35 @@
+# Horario
+
+Aplicación web instalable que reúne un reloj en tiempo real y un calendario de feriados argentinos. Está pensada para Mendoza y muestra los horarios de amanecer y atardecer de esa ubicación.
+
+## Funciones
+
+- Muestra hora, fecha y zona horaria detectadas por el dispositivo.
+- Consulta servidores de hora en internet y muestra la diferencia con el reloj local.
+- Muestra el amanecer y el atardecer de Mendoza.
+- Permite navegar por meses y consultar los feriados argentinos, con una leyenda por tipo.
+- Indica cuántos días faltan para el próximo feriado.
+- Incluye tema claro y oscuro; recuerda la preferencia en el navegador.
+- Puede instalarse como aplicación (PWA) en navegadores compatibles y conserva sus archivos principales para abrirse sin conexión.
+
+## Uso
+
+No requiere compilación ni dependencias de instalación. Para usarla, abrí `index.html` en un navegador o serví el repositorio con un servidor web que mantenga la ruta `/horario/`.
+
+Para que la instalación PWA y el funcionamiento sin conexión estén disponibles, serví la aplicación por HTTPS o desde `localhost`. En el despliegue incluido en este repositorio, Nginx publica la aplicación en `/horario/`.
+
+## Datos y conexión
+
+La hora y la fecha principales se calculan con el reloj del dispositivo. La aplicación consulta servicios externos para comparar la hora y obtener los datos astronómicos; consulta la API de feriados de Nager.Date para Argentina. Los feriados se guardan temporalmente en el almacenamiento local del navegador. Estas funciones requieren conexión a internet y pueden no actualizarse sin ella.
+
+La ubicación astronómica está configurada para Mendoza, Argentina (latitud `-32.889`, longitud `-68.845`).
+
+## Tecnologías
+
+- HTML, CSS y JavaScript del navegador, sin proceso de compilación.
+- Bootstrap 5 para estilos y diseño adaptable.
+- Service worker y `manifest.webmanifest` para las funciones PWA.
+
+## Licencia
+
+Este proyecto está bajo la licencia MIT. Consultá el archivo [LICENSE](./LICENSE).
