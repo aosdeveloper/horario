@@ -1,0 +1,295 @@
+      const CONFIG = {
+        weatherApiKey: "0da3a83b3f714bdcba3161354242111",
+        latitude: -32.889,
+        longitude: -68.845,
+        holidayApi: "https://date.nager.at/api/v3/PublicHolidays",
+        country: "AR",
+        timeApis: [
+          "https://utctime.app/api/now",
+          "https://gateway.timeapi.world/timezone/Etc/UTC"
+        ],
+        cacheHours: 24,
+        refreshInterval: 5 * 60 * 1000
+      };
+
+      const diffContainer = document.getElementById("diff");
+      const sunriseContainer = document.getElementById("sunrise");
+      const sunsetContainer = document.getElementById("sunset");
+      let calendarRenderPromise = null;
+      let lastRenderedLocalDate = getLocalDateKey();
+      function getLocalDateKey(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+      /* ------------- RELOJ ------------- */
+      const timeContainer=document.querySelector('.time-container');
+      const dateContainer=document.querySelector('.date');
+      const tzContainer=document.getElementById('timezone');
+      function updateTime(){
+        const n = new Date();
+        timeContainer.textContent = n.toLocaleTimeString('es-ES', { hour12: false });
+        dateContainer.textContent = n.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        tzContainer.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const currentLocalDate = getLocalDateKey(n);
+        if (lastRenderedLocalDate !== currentLocalDate) {
+          lastRenderedLocalDate = currentLocalDate;
+          renderCalendar();
+        }
+
+        setTimeout(updateTime, 1000);
+      }
+      updateTime();
+      function getTodayDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function convertTo24Hour(time) {
+        const [hours, minutes] = time.split(":");
+        const isPM = time.includes("PM");
+        let hour24 = parseInt(hours, 10);
+        if (isPM && hour24 !== 12) hour24 += 12;
+        if (!isPM && hour24 === 12) hour24 = 0;
+        return `${String(hour24).padStart(2, "0")}:${minutes.slice(0, 2)}`;
+      }
+
+      async function getNTPTime() {
+        for (const timeApi of CONFIG.timeApis) {
+          try {
+            const response = await fetch(timeApi);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            const timestamp = data.unix_ms
+              ?? (Number.isFinite(data.unixtime) ? data.unixtime * 1000 : null)
+              ?? new Date(data.utc_iso ?? data.datetime).getTime();
+            if (Number.isFinite(timestamp)) return timestamp;
+          } catch (error) {
+            console.warn(`No se pudo consultar ${timeApi}:`, error);
+          }
+        }
+
+        return Date.now();
+      }
+
+      async function updateWeatherAndNTP() {
+        try {
+          const weatherResponse = await fetch(
+            `https://api.weatherapi.com/v1/astronomy.json?key=${CONFIG.weatherApiKey}&q=${CONFIG.latitude},${CONFIG.longitude}&dt=${getTodayDate()}`
+          );
+          if (!weatherResponse.ok) throw new Error(`WeatherAPI HTTP ${weatherResponse.status}`);
+          const weatherData = await weatherResponse.json();
+          const sunrise = weatherData.astronomy.astro.sunrise;
+          const sunset = weatherData.astronomy.astro.sunset;
+
+          sunriseContainer.textContent = convertTo24Hour(sunrise);
+          sunsetContainer.textContent = convertTo24Hour(sunset);
+
+          const ntpTime = await getNTPTime();
+          const now = new Date();
+          const ntpDiff = (ntpTime - now) / 1000;
+          diffContainer.textContent = ntpDiff.toFixed(3);
+
+        } catch (error) {
+          console.error("No se pudieron actualizar clima y NTP:", error);
+          diffContainer.textContent = "Error al obtener datos.";
+        }
+        setTimeout(updateWeatherAndNTP, CONFIG.refreshInterval);
+      }
+
+
+
+      /* ------------- THEME ------------- */
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      const themeToggle = document.getElementById('themeToggle');
+
+      function syncThemeColor(theme) {
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', theme === 'dark-mode' ? '#0f172a' : '#198754');
+        }
+      }
+
+      function updateThemeToggle(theme) {
+        const dark = theme === 'dark-mode';
+        const label = dark ? 'Activar modo claro' : 'Activar modo oscuro';
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+      }
+
+      function toggleTheme() {
+        const body = document.body;
+        const dark = body.classList.contains('light-mode');
+        const theme = dark ? 'dark-mode' : 'light-mode';
+
+        body.classList.replace(dark ? 'light-mode' : 'dark-mode', theme);
+        themeToggle.classList.replace(dark ? 'btn-success' : 'btn-secondary', dark ? 'btn-secondary' : 'btn-success');
+        updateThemeToggle(theme);
+        syncThemeColor(theme);
+        localStorage.setItem('theme', body.className);
+      }
+
+      themeToggle.addEventListener('click', toggleTheme);
+      window.addEventListener('load', () => {
+        const saved = localStorage.getItem('theme') || 'light-mode';
+        document.body.className = saved;
+        updateThemeToggle(saved);
+        syncThemeColor(saved);
+      });
+
+      /* ------------- FERIADOS ------------- */
+      const { holidayApi, country, cacheHours } = CONFIG;
+      const cache={
+        load:y=>{const d=localStorage.getItem('holidays_'+y);if(!d) return null;try{const {ts,map}=JSON.parse(d);return Date.now()-ts<cacheHours*3600*1000?map:null}catch(e){return null}},
+        save:(y,m)=>localStorage.setItem('holidays_'+y,JSON.stringify({ts:Date.now(),map:m}))
+      };
+      const holidaysByYear={};
+      async function fetchHolidays(y){
+        if(holidaysByYear[y]) return holidaysByYear[y];
+        const c=cache.load(y);if(c){holidaysByYear[y]=c;return c;}
+        try{
+          const r=await fetch(`${holidayApi}/${y}/${country}`);
+          const d=await r.json();
+          const map={};d.forEach(h=>map[h.date]=h.localName||h.name);
+          holidaysByYear[y]=map;cache.save(y,map);return map;
+        }catch(err){console.error(err);holidaysByYear[y]={};return {};}
+      }
+      const trasladables = [
+        'Paso a la Inmortalidad del General Martín Miguel de Güemes',
+        'Paso a la Inmortalidad del General José de San Martín',
+        'Día del Respeto a la Diversidad Cultural',
+        'Día de la Soberanía Nacional'
+      ];
+      const puenteKeys = [
+        'fines turísticos',
+        'turístico',
+        'puente',
+        'no laborable'
+      ];
+
+      function classify(name){
+        const n = name.toLowerCase();
+        if (puenteKeys.some(k => n.includes(k))) return 'puente';      // 🟡
+        if (trasladables.some(t => n.includes(t.toLowerCase()))) return 'trasladable'; // 🟢
+        return 'inamovible';                                           // 🔵
+      }
+
+      /* ------------- CALENDARIO ------------- */
+      let monthOffset=0;
+      const calTitle=document.getElementById('calendar-title');
+      document.getElementById('prevMonth').onclick=()=>{monthOffset--;renderCalendar();};
+      document.getElementById('nextMonth').onclick=()=>{monthOffset++;renderCalendar();};
+
+      function renderCalendar() {
+        if (!calendarRenderPromise) {
+          calendarRenderPromise = renderCalendarInternal().finally(() => {
+            calendarRenderPromise = null;
+          });
+        }
+        return calendarRenderPromise;
+      }
+
+      async function renderCalendarInternal(){
+        const today=new Date();
+        const first=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);
+        const y=first.getFullYear(),m=first.getMonth();
+        const monthName=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+        calTitle.textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+
+        const holidayMap=await fetchHolidays(y);
+        const wdays = ['D','L','M','M','J','V','S'];
+        let html="<table class='table table-bordered text-center'><thead class='table-light'><tr>"+wdays.map(d=>`<th>${d}</th>`).join('')+"</tr></thead><tbody><tr>";
+
+        const firstWeekday = first.getDay();           // 0 = domingo, 1 = lunes…
+
+        const daysPrev = new Date(y, m, 0).getDate();
+        for (let i = 0; i < firstWeekday; i++) {
+          const dayNum = daysPrev - firstWeekday + i + 1; // 30,31… según corresponda
+          html += `<td class='prev-month'>${dayNum}</td>`;
+        }
+
+        const daysInMonth=new Date(y,m+1,0).getDate();
+        const listMonth=[];
+        for(let d=1;d<=daysInMonth;d++){
+          const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const name=holidayMap[dateStr];
+          let cls=[],type="";
+          if(name){type=classify(name);cls.push('holiday-'+type);listMonth.push({day:d,name,type});}
+          if (dateStr === getLocalDateKey(today)) cls.push('today');
+          html+=`<td class='${cls.join(' ')}'><span>${d}</span></td>`;
+          if((firstWeekday+d)%7===0 && d!==daysInMonth) html+='</tr><tr>';
+        }
+
+        // Días mes siguiente
+        const filled=(firstWeekday+daysInMonth)%7;
+        for(let i=1;i<=((7-filled)%7);i++){html+=`<td class='next-month'>${i}</td>`;}
+
+        html+='</tr></tbody></table>';
+        document.getElementById('calendar').innerHTML=html;
+
+        renderHolidayList(listMonth);
+        updateNextHolidayInfo();
+      }
+
+      function renderHolidayList(list){
+        const ul=document.getElementById('holidayList');
+        ul.innerHTML=list.length?list.map(it=>`<li><span class='legend-bullet bullet-${it.type}'></span>${it.day}: ${it.name}</li>`).join(''):'<li class="text-muted">Sin feriados este mes</li>';
+      }
+
+      async function updateNextHolidayInfo(){
+        const card=document.getElementById('nextHolidayCard');
+        const today=new Date();
+        let cur=new Date(today);
+        for(let i=0;i<400;i++){ // buscar próximo dentro de ~1 año
+          const y=cur.getFullYear(),m=cur.getMonth(),d=cur.getDate();
+          const map=await fetchHolidays(y);
+          const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          if(map[dateStr]){
+            const diff=Math.round((cur-today)/(1000*60*60*24));
+            const name=map[dateStr];
+            const type=classify(name);
+            const monthTxt=cur.toLocaleDateString('es-ES',{month:'long'});
+            card.innerHTML=`<div class='day-circle circle-${type} me-3'><span class='fs-2'>${d}</span><span style='font-size:.8rem'>${monthTxt.charAt(0).toUpperCase()+monthTxt.slice(1)}</span></div><div><p class='mb-1'><strong>Faltan ${diff} día${diff!==1?'s':''}</strong> para el próximo feriado</p><p class='mb-0 small'>Feriado ${name}</p></div>`;
+            return;
+          }
+          cur.setDate(cur.getDate()+1);
+        }
+        card.textContent='No se encontró próximo feriado';
+      }
+      setInterval(renderCalendar, CONFIG.refreshInterval);
+      // Inicializar
+      renderCalendar();
+      updateWeatherAndNTP();
+
+      /* ------------- PWA ------------- */
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("installAppBtn");
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installBtn.classList.remove("d-none");
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add("d-none");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installBtn.classList.add("d-none");
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }

@@ -1,0 +1,98 @@
+      /* -------- GENERALES -------- */
+      body{font-family:Arial, sans-serif;margin:0rem auto;max-width:1100px;background:#f9fafb;color:#0f172a}
+      body.light-mode{background:#f9fafb;color:#0f172a}
+      body.dark-mode{background:#0f172a;color:#e5e7eb}
+      body.dark-mode .text-secondary,
+      body.dark-mode .text-muted{color:#94a3b8 !important}
+      body.dark-mode hr{border-color:#334155;opacity:1}
+      body.dark-mode .btn-outline-primary{
+        color:#bfdbfe;
+        border-color:#60a5fa;
+      }
+      body.dark-mode .btn-outline-primary:hover,
+      body.dark-mode .btn-outline-primary:focus{
+        background:#2563eb;
+        border-color:#2563eb;
+        color:#fff;
+      }
+      body.dark-mode .btn-secondary{
+        background:#475569;
+        border-color:#475569;
+        color:#fff;
+      }
+      body.dark-mode .btn-secondary:hover,
+      body.dark-mode .btn-secondary:focus{
+        background:#334155;
+        border-color:#334155;
+      }
+      .btn-toggle{position:fixed;top:.75rem;right:.75rem;width:2.75rem;height:2.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+      .theme-icon{width:1.35rem;height:1.35rem;fill:currentColor}
+      .theme-icon-sun{display:none}
+      body.dark-mode .theme-icon-moon{display:none}
+      body.dark-mode .theme-icon-sun{display:block}
+      .time-container{font-size:200px;margin:-40px 0px}
+      .date{text-align:left;font-size:50px;margin-bottom:.25rem}
+
+      /* -------- CALENDARIO -------- */
+      #calendar table{width:100%}
+      #calendar th,#calendar td{width:14.28%;padding:.35rem .15rem;vertical-align:top}
+      #calendar table{border-color:#cbd5e1}
+      body.dark-mode #calendar table{border-color:#334155}
+      body.dark-mode #calendar th,
+      body.dark-mode #calendar td{border-color:#334155}
+      body.dark-mode #calendar .table{color:inherit}
+      .prev-month{background:#fff8c6;color:#6c757d}
+      .next-month{background:#d7ecff;color:#6c757d}
+      body.dark-mode .prev-month{background:#2a2410;color:#cbd5e1}
+      body.dark-mode .next-month{background:#10253a;color:#cbd5e1}
+      #calendar thead th{background:#212529;color:#fff;font-weight:700}
+      body.dark-mode #calendar thead th{background:#1f2937;color:#f8fafc}
+      #calendar td span{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;}
+
+      .today{background-color:#4d96ff !important;color:#fff;outline:8px solid #4d96ff;outline-offset:-8px;font-weight:700; font-size: 1.2rem}
+      body.dark-mode .today{background:#ef4444;color:#fff;outline:2px solid #f8fafc}
+      /* sábados y domingos (ligero, sin sobrescribir feriados) */
+      #calendar tbody td:nth-child(1):not(.today):not([class*='holiday']){
+        background:#ffe0e0;          /* domingo – rojo claro */
+      }
+      #calendar tbody td:nth-child(7):not(.today):not([class*='holiday']){
+        background:#fff3d6;          /* sábado – naranja claro */
+      }
+      body.dark-mode #calendar tbody td:nth-child(1):not(.today):not([class*='holiday']){
+        background:#2a1720;
+      }
+      body.dark-mode #calendar tbody td:nth-child(7):not(.today):not([class*='holiday']){
+        background:#2a2412;
+      }
+
+
+
+      /* Colores de feriado: círculo en número */
+      .holiday-inamovible,.holiday-trasladable,.holiday-puente{background:transparent}
+      .holiday-inamovible span,.holiday-trasladable span,.holiday-puente span{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;font-weight:700}
+      .holiday-inamovible span{background:#4d96ff;color:#fff}
+      .holiday-trasladable span{background:#28a745;color:#fff}
+      .holiday-puente span{background:#ffc107;color:#000}
+      .holiday-name{display:none}
+
+      /* -------- SIDEBAR -------- */
+      #nextHolidayCard{border:1px solid #ced4da;border-radius:.25rem;background:#fff}
+      body.dark-mode #nextHolidayCard{border-color:#334155;background:#111827}
+      #nextHolidayCard .day-circle{width:90px;height:90px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700}
+      .circle-inamovible{background:#4d96ff20}
+      .circle-trasladable{background:#28a74533}
+      .circle-puente{background:#ffc10733}
+      .legend-bullet{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:.4rem}
+      .bullet-inamovible{background:#4d96ff}
+      .bullet-trasladable{background:#28a745}
+      .bullet-puente{background:#ffc107}
+      #holidayList li{font-size:.9rem;margin-bottom:.3rem}
+
+      /* -------- RESPONSIVE: mostrar 2 columnas >=800px -------- */
+      @media (min-width:768px){ /* Bootstrap md breakpoint (~≥768 ≈ close to 800) */
+        /*.col-custom-left{flex:0 0 58.3333%;max-width:58.3333%}
+        .col-custom-right{flex:0 0 41.6667%;max-width:41.6667%}*/
+        .col-custom-left{ margin: 0px; }
+        .col-custom-right{ margin: 0px; }
+      }
+

@@ -1,0 +1,67 @@
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#198754" />
+    <title>Hora actual + Calendario</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="light-mode">
+    <button class="btn btn-success btn-toggle" id="themeToggle" aria-label="Activar modo oscuro" title="Activar modo oscuro">
+      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5A9 9 0 0 1 8.5 3 9 9 0 1 0 21 15.5Z"/></svg>
+      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V1m0 22v-2m9-9h2M1 12h2m15.36-6.36 1.42-1.42M4.22 19.78l1.42-1.42m0-12.72L4.22 4.22m15.56 15.56-1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button class="btn btn-primary position-fixed top-0 start-0 m-3 d-none" id="installAppBtn">
+      Instalar app
+    </button>
+
+    <!-- TEMPORIZADOR -->
+    <div class="text-center" style="margin: 5px;">
+      <div class="date text-secondary">-</div>
+      <div class="timezone d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Zona horaria: <strong id="timezone">-</strong></h5>
+        <p class="fs-5 mb-0">
+          Amanecer: <strong id="sunrise">-</strong> &nbsp;|&nbsp; Atardecer: <strong id="sunset">-</strong>
+        </p>
+      </div>
+
+      <div class="time-container display-1 fw-bold">Cargando...</div>
+      <div class="details"><small>Diferencia con el servidor NTP: <span id="diff">-</span> segundos</small></div>
+    </div>
+    <hr>
+    <!-- LAYOUT DE DOS COLUMNAS -->
+    <div class="row g-4" style="margin: 0px;">
+      <!-- Columna izquierda: Calendario -->
+      <div class="col-12 col-md-7 col-custom-left">
+        <div class="d-flex justify-content-center align-items-center mb-2" id="calendar-controls">
+          <button class="btn btn-outline-primary me-2" id="prevMonth">&laquo; Anterior</button>
+          <span id="calendar-title" class="fw-bold h2"></span>
+          <button class="btn btn-outline-primary ms-2" id="nextMonth">Siguiente &raquo;</button>
+        </div>
+        <div id="calendar" class="table-responsive"></div>
+      </div>
+
+      <!-- Columna derecha: Próximo feriado + leyenda + lista -->
+      <div class="col-12 col-md-5 col-custom-right">
+        <div id="nextHolidayCard" class="p-3 d-flex align-items-start mb-3"></div>
+
+        <ul class="list-unstyled small mb-3" id="legendList">
+          <li><span class="legend-bullet bullet-inamovible"></span>Feriados inamovibles</li>
+          <li><span class="legend-bullet bullet-puente"></span>Días no laborables</li>
+          <li><span class="legend-bullet bullet-trasladable"></span>Feriados trasladables</li>
+        </ul>
+
+        <h6 class="fw-bold mb-2">Feriados del mes</h6>
+        <ul id="holidayList" class="list-unstyled small"></ul>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
