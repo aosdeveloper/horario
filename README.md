@@ -30,6 +30,16 @@ La ubicación astronómica está configurada para Mendoza, Argentina (latitud `-
 - Bootstrap 5 para estilos y diseño adaptable.
 - Service worker y `manifest.webmanifest` para las funciones PWA.
 
+## Pruebas
+
+Se usa el test runner integrado de Node.js, sin dependencias adicionales. Desde la raíz de este repositorio, ejecutá:
+
+```sh
+node --test tests/*.test.js
+```
+
+GitHub Actions ejecuta estas pruebas automáticamente en cada `push` o `pull request` de este repositorio, y también permite iniciarlas manualmente. Las pruebas cubren la clasificación de feriados y la conversión de horarios al formato de 24 horas.
+
 ## Licencia
 
 Este proyecto está bajo la licencia MIT. Consultá el archivo [LICENSE](./LICENSE).

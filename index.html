@@ -11,18 +11,20 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body class="light-mode">
+    <div class="app-controls">
     <button class="btn btn-success btn-toggle" id="themeToggle" aria-label="Activar modo oscuro" title="Activar modo oscuro">
       <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5A9 9 0 0 1 8.5 3 9 9 0 1 0 21 15.5Z"/></svg>
       <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V1m0 22v-2m9-9h2M1 12h2m15.36-6.36 1.42-1.42M4.22 19.78l1.42-1.42m0-12.72L4.22 4.22m15.56 15.56-1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <button class="btn btn-primary position-fixed top-0 start-0 m-3 d-none" id="installAppBtn">
+    <button class="btn btn-primary d-none" id="installAppBtn">
       Instalar app
     </button>
+    </div>
 
     <!-- TEMPORIZADOR -->
-    <div class="text-center" style="margin: 5px;">
+    <div class="clock-header text-center">
       <div class="date text-secondary">-</div>
-      <div class="timezone d-flex justify-content-between align-items-center">
+      <div class="timezone">
         <h5 class="mb-0">Zona horaria: <strong id="timezone">-</strong></h5>
         <p class="fs-5 mb-0">
           Amanecer: <strong id="sunrise">-</strong> &nbsp;|&nbsp; Atardecer: <strong id="sunset">-</strong>
@@ -62,6 +64,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script src="./assets/js/horario-utils.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>

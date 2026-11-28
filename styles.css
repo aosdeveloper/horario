@@ -25,16 +25,22 @@
         background:#334155;
         border-color:#334155;
       }
-      .btn-toggle{position:fixed;top:.75rem;right:.75rem;width:2.75rem;height:2.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+      .app-controls{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem .75rem 0}
+      .btn-toggle{flex:none;width:2.75rem;height:2.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
       .theme-icon{width:1.35rem;height:1.35rem;fill:currentColor}
       .theme-icon-sun{display:none}
       body.dark-mode .theme-icon-moon{display:none}
       body.dark-mode .theme-icon-sun{display:block}
-      .time-container{font-size:200px;margin:-40px 0px}
-      .date{text-align:left;font-size:50px;margin-bottom:.25rem}
+      .clock-header{padding:0 .75rem}
+      .time-container{font-size:clamp(2.5rem, 17vw, 12.5rem);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .date{text-align:left;font-size:clamp(1.35rem, 4.5vw, 3.125rem);line-height:1.2;margin-bottom:.5rem}
+      .timezone{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;text-align:left}
+      .timezone h5,.timezone p{overflow-wrap:anywhere}
 
       /* -------- CALENDARIO -------- */
       #calendar table{width:100%}
+      #calendar-controls{gap:.5rem}
+      #calendar-title{margin:0;text-align:center}
       #calendar th,#calendar td{width:14.28%;padding:.35rem .15rem;vertical-align:top}
       #calendar table{border-color:#cbd5e1}
       body.dark-mode #calendar table{border-color:#334155}
@@ -78,7 +84,7 @@
       /* -------- SIDEBAR -------- */
       #nextHolidayCard{border:1px solid #ced4da;border-radius:.25rem;background:#fff}
       body.dark-mode #nextHolidayCard{border-color:#334155;background:#111827}
-      #nextHolidayCard .day-circle{width:90px;height:90px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700}
+      #nextHolidayCard .day-circle{width:90px;height:90px;flex:0 0 90px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700}
       .circle-inamovible{background:#4d96ff20}
       .circle-trasladable{background:#28a74533}
       .circle-puente{background:#ffc10733}
@@ -88,11 +94,12 @@
       .bullet-puente{background:#ffc107}
       #holidayList li{font-size:.9rem;margin-bottom:.3rem}
 
-      /* -------- RESPONSIVE: mostrar 2 columnas >=800px -------- */
-      @media (min-width:768px){ /* Bootstrap md breakpoint (~≥768 ≈ close to 800) */
-        /*.col-custom-left{flex:0 0 58.3333%;max-width:58.3333%}
-        .col-custom-right{flex:0 0 41.6667%;max-width:41.6667%}*/
-        .col-custom-left{ margin: 0px; }
-        .col-custom-right{ margin: 0px; }
+      @media (max-width: 575.98px){
+        .timezone h5,.timezone p{font-size:1rem !important}
+        .details{margin-top:.4rem}
+        #calendar-controls{display:grid !important;grid-template-columns:1fr 1fr}
+        #calendar-title{grid-column:1 / -1;grid-row:1;font-size:1.5rem}
+        #calendar-controls .btn{margin:0 !important}
+        #calendar th,#calendar td{padding:.3rem .05rem}
       }
 

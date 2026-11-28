@@ -50,14 +50,7 @@
         return `${year}-${month}-${day}`;
       }
 
-      function convertTo24Hour(time) {
-        const [hours, minutes] = time.split(":");
-        const isPM = time.includes("PM");
-        let hour24 = parseInt(hours, 10);
-        if (isPM && hour24 !== 12) hour24 += 12;
-        if (!isPM && hour24 === 12) hour24 = 0;
-        return `${String(hour24).padStart(2, "0")}:${minutes.slice(0, 2)}`;
-      }
+      const { classify, convertTo24Hour } = window.HorarioUtils;
 
       async function getNTPTime() {
         for (const timeApi of CONFIG.timeApis) {
@@ -158,26 +151,6 @@
           holidaysByYear[y]=map;cache.save(y,map);return map;
         }catch(err){console.error(err);holidaysByYear[y]={};return {};}
       }
-      const trasladables = [
-        'Paso a la Inmortalidad del General Martín Miguel de Güemes',
-        'Paso a la Inmortalidad del General José de San Martín',
-        'Día del Respeto a la Diversidad Cultural',
-        'Día de la Soberanía Nacional'
-      ];
-      const puenteKeys = [
-        'fines turísticos',
-        'turístico',
-        'puente',
-        'no laborable'
-      ];
-
-      function classify(name){
-        const n = name.toLowerCase();
-        if (puenteKeys.some(k => n.includes(k))) return 'puente';      // 🟡
-        if (trasladables.some(t => n.includes(t.toLowerCase()))) return 'trasladable'; // 🟢
-        return 'inamovible';                                           // 🔵
-      }
-
       /* ------------- CALENDARIO ------------- */
       let monthOffset=0;
       const calTitle=document.getElementById('calendar-title');
