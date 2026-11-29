@@ -105,12 +105,12 @@
       .holiday-name{display:none}
 
       /* -------- SIDEBAR -------- */
-      .holiday-summary{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.75rem;align-items:start}
+      .holiday-summary{display:grid;grid-template-columns:minmax(0,2fr) max-content;gap:.75rem;align-items:start}
       #nextHolidayCard{min-width:0;flex-wrap:wrap;gap:.75rem;border:1px solid #ced4da;border-radius:.75rem;background:#fff}
       .holiday-legend{min-width:0;padding:.65rem;border:1px solid #e2e8f0;border-radius:.75rem;background:#fff}
       .holiday-legend-title{margin:0 0 .5rem;color:#64748b;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
       #legendList{display:grid;gap:.45rem}
-      #legendList li{display:flex;align-items:center;gap:.4rem;font-size:.75rem;line-height:1.2;overflow-wrap:anywhere}
+      #legendList li{display:flex;align-items:center;gap:.4rem;font-size:.75rem;line-height:1.2;white-space:nowrap}
       #legendList .legend-bullet{width:.7rem;height:.7rem;flex:0 0 .7rem;margin-right:0}
       body.dark-mode .holiday-legend{background:#111827;border-color:#334155}
       body.dark-mode .holiday-legend-title{color:#94a3b8}
@@ -155,7 +155,7 @@
         #calendar-title{font-size:1.5rem}
         #calendar-controls .btn{margin:0 !important}
         #calendar th,#calendar td{padding:.3rem .05rem}
-        .holiday-summary{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.5rem}
+        .holiday-summary{grid-template-columns:minmax(0,1fr) max-content;gap:.5rem}
         #nextHolidayCard{padding:.65rem !important}
         .holiday-date{width:72px;min-height:84px;flex-basis:72px}
         .holiday-day{font-size:1.9rem}
