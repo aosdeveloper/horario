@@ -26,7 +26,8 @@
         border-color:#334155;
       }
       .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;min-width:0}
-      .header-top .date{min-width:0;overflow-wrap:anywhere}
+      .header-top .date{min-width:0;overflow-wrap:anywhere;padding:.08em .22em;border-radius:.2em;background:#2563a6;color:#fff !important;font-weight:700;box-shadow:0 3px 10px #1e3a5f33}
+      body.dark-mode .header-top .date{background:#2563a6;color:#fff !important}
       .app-controls{display:flex;flex-direction:row-reverse;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:.75rem;min-width:0}
       .btn-toggle{flex:none;width:2.75rem;height:2.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:.375rem}
       .theme-icon{width:1.35rem;height:1.35rem;fill:currentColor}
@@ -108,12 +109,12 @@
       .holiday-summary{display:grid;grid-template-columns:minmax(0,2fr) max-content;gap:.75rem;align-items:start}
       #nextHolidayCard{min-width:0;flex-wrap:wrap;gap:.75rem;border:1px solid #ced4da;border-radius:.75rem;background:#fff}
       .holiday-legend{min-width:0;padding:.65rem;border:1px solid #e2e8f0;border-radius:.75rem;background:#fff}
-      .holiday-legend-title{margin:0 0 .5rem;color:#64748b;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+      .holiday-legend-title{margin:0 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid #cbd5e1;color:#1e3a5f;font-size:.85rem;font-weight:700}
       #legendList{display:grid;gap:.45rem}
       #legendList li{display:flex;align-items:center;gap:.4rem;font-size:.75rem;line-height:1.2;white-space:nowrap}
       #legendList .legend-bullet{width:.7rem;height:.7rem;flex:0 0 .7rem;margin-right:0}
       body.dark-mode .holiday-legend{background:#111827;border-color:#334155}
-      body.dark-mode .holiday-legend-title{color:#94a3b8}
+      body.dark-mode .holiday-legend-title{border-color:#475569;color:#e5e7eb}
       body.dark-mode #nextHolidayCard{border-color:#334155;background:#111827}
       .holiday-date{width:86px;min-height:100px;flex:0 0 86px;border-radius:.6rem;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:.4rem;font-weight:700;line-height:1.1}
       .holiday-weekday,.holiday-month{font-size:.75rem;text-transform:capitalize}

@@ -45,7 +45,7 @@
         const n = new Date();
         timeContainer.textContent = n.toLocaleTimeString('es-ES', { hour12: false });
         fitTime();
-        dateContainer.textContent = `${weekdays[n.getDay()][0].toUpperCase() + weekdays[n.getDay()].slice(1)}: ${String(n.getDate()).padStart(2, "0")}/${months[n.getMonth()]}/${n.getFullYear()}.`;
+        dateContainer.textContent = `${weekdays[n.getDay()][0].toUpperCase() + weekdays[n.getDay()].slice(1)}: ${String(n.getDate()).padStart(2, "0")}/${months[n.getMonth()]}/${n.getFullYear()}`;
         tzContainer.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
         const currentLocalDate = getLocalDateKey(n);

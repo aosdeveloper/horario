@@ -1,4 +1,4 @@
-const CACHE_NAME = "horario-pwa-v35";
+const CACHE_NAME = "horario-pwa-v40";
 const APP_SHELL = [
   "./",
   "./index.html",
