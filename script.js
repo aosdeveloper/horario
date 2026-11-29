@@ -12,6 +12,9 @@
         refreshInterval: 5 * 60 * 1000
       };
 
+      const weekdays = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
       const diffContainer = document.getElementById("diff");
       const sunriseContainer = document.getElementById("sunrise");
       const sunsetContainer = document.getElementById("sunset");
@@ -27,10 +30,22 @@
       const timeContainer=document.querySelector('.time-container');
       const dateContainer=document.querySelector('.date');
       const tzContainer=document.getElementById('timezone');
+      function fitTime() {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const style = getComputedStyle(timeContainer);
+        context.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+        const width = context.measureText(timeContainer.textContent).width;
+        if (width) timeContainer.style.fontSize = `${timeContainer.clientWidth * 95 / width}px`;
+      }
+      window.addEventListener('resize', fitTime);
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitTime).observe(timeContainer);
+      if (document.fonts) document.fonts.ready.then(fitTime);
       function updateTime(){
         const n = new Date();
         timeContainer.textContent = n.toLocaleTimeString('es-ES', { hour12: false });
-        dateContainer.textContent = n.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        fitTime();
+        dateContainer.textContent = `${weekdays[n.getDay()][0].toUpperCase() + weekdays[n.getDay()].slice(1)}: ${String(n.getDate()).padStart(2, "0")}/${months[n.getMonth()]}/${n.getFullYear()}.`;
         tzContainer.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
         const currentLocalDate = getLocalDateKey(n);
@@ -154,6 +169,8 @@
       /* ------------- CALENDARIO ------------- */
       let monthOffset=0;
       const calTitle=document.getElementById('calendar-title');
+      document.getElementById('prevYear').onclick=()=>{monthOffset-=12;renderCalendar();};
+      document.getElementById('nextYear').onclick=()=>{monthOffset+=12;renderCalendar();};
       document.getElementById('prevMonth').onclick=()=>{monthOffset--;renderCalendar();};
       document.getElementById('nextMonth').onclick=()=>{monthOffset++;renderCalendar();};
 
@@ -170,11 +187,11 @@
         const today=new Date();
         const first=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);
         const y=first.getFullYear(),m=first.getMonth();
-        const monthName=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+        const monthName=`${months[m]} ${y}`;
         calTitle.textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
 
         const holidayMap=await fetchHolidays(y);
-        const wdays = ['D','L','M','M','J','V','S'];
+        const wdays = weekdays;
         let html="<table class='table table-bordered text-center'><thead class='table-light'><tr>"+wdays.map(d=>`<th>${d}</th>`).join('')+"</tr></thead><tbody><tr>";
 
         const firstWeekday = first.getDay();           // 0 = domingo, 1 = lunes…
@@ -225,7 +242,7 @@
             const diff=Math.round((cur-today)/(1000*60*60*24));
             const name=map[dateStr];
             const type=classify(name);
-            const monthTxt=cur.toLocaleDateString('es-ES',{month:'long'});
+            const monthTxt=months[m];
             card.innerHTML=`<div class='day-circle circle-${type} me-3'><span class='fs-2'>${d}</span><span style='font-size:.8rem'>${monthTxt.charAt(0).toUpperCase()+monthTxt.slice(1)}</span></div><div><p class='mb-1'><strong>Faltan ${diff} día${diff!==1?'s':''}</strong> para el próximo feriado</p><p class='mb-0 small'>Feriado ${name}</p></div>`;
             return;
           }

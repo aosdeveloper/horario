@@ -11,19 +11,18 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body class="light-mode">
-    <div class="app-controls">
-    <button class="btn btn-success btn-toggle" id="themeToggle" aria-label="Activar modo oscuro" title="Activar modo oscuro">
-      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5A9 9 0 0 1 8.5 3 9 9 0 1 0 21 15.5Z"/></svg>
-      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V1m0 22v-2m9-9h2M1 12h2m15.36-6.36 1.42-1.42M4.22 19.78l1.42-1.42m0-12.72L4.22 4.22m15.56 15.56-1.42-1.42M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-    <button class="btn btn-primary d-none" id="installAppBtn">
-      Instalar app
-    </button>
-    </div>
-
     <!-- TEMPORIZADOR -->
     <div class="clock-header text-center">
-      <div class="date text-secondary">-</div>
+      <div class="header-top">
+        <div class="date text-secondary">-</div>
+        <div class="app-controls">
+          <button class="btn btn-success btn-toggle" id="themeToggle" aria-label="Activar modo oscuro" title="Activar modo oscuro">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5v3m-1.5-1.5h3M20 8v2m-1-1h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button class="btn btn-primary d-none" id="installAppBtn">Instalar app</button>
+        </div>
+      </div>
       <div class="timezone">
         <h5 class="mb-0">Zona horaria: <strong id="timezone">-</strong></h5>
         <p class="fs-5 mb-0">
@@ -34,15 +33,17 @@
       <div class="time-container display-1 fw-bold">Cargando...</div>
       <div class="details"><small>Diferencia con el servidor NTP: <span id="diff">-</span> segundos</small></div>
     </div>
-    <hr>
+    <hr class="calendar-divider">
     <!-- LAYOUT DE DOS COLUMNAS -->
-    <div class="row g-4" style="margin: 0px;">
+    <div class="row gx-4 gy-2" style="margin: 0px;">
       <!-- Columna izquierda: Calendario -->
       <div class="col-12 col-md-7 col-custom-left">
         <div class="d-flex justify-content-center align-items-center mb-2" id="calendar-controls">
-          <button class="btn btn-outline-primary me-2" id="prevMonth">&laquo; Anterior</button>
+          <button class="btn btn-outline-primary" id="prevYear" aria-label="Año anterior" title="Año anterior">&laquo;</button>
+          <button class="btn btn-outline-primary me-2" id="prevMonth" aria-label="Mes anterior" title="Mes anterior">&lsaquo;</button>
           <span id="calendar-title" class="fw-bold h2"></span>
-          <button class="btn btn-outline-primary ms-2" id="nextMonth">Siguiente &raquo;</button>
+          <button class="btn btn-outline-primary ms-2" id="nextMonth" aria-label="Mes siguiente" title="Mes siguiente">&rsaquo;</button>
+          <button class="btn btn-outline-primary" id="nextYear" aria-label="Año siguiente" title="Año siguiente">&raquo;</button>
         </div>
         <div id="calendar" class="table-responsive"></div>
       </div>
