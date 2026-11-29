@@ -56,12 +56,11 @@
       .next-month{background:#d7ecff;color:#6c757d}
       body.dark-mode .prev-month{background:#2a2410;color:#cbd5e1}
       body.dark-mode .next-month{background:#10253a;color:#cbd5e1}
-      #calendar thead th{background:#212529;color:#fff;font-weight:700}
-      body.dark-mode #calendar thead th{background:#1f2937;color:#f8fafc}
+      #calendar thead th{background:#2563a6;color:#fff;font-weight:700}
+      body.dark-mode #calendar thead th{background:#1e4f82;color:#f8fafc}
       #calendar td span{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;}
 
-      .today{background-color:#4d96ff !important;color:#fff;outline:8px solid #4d96ff;outline-offset:-8px;font-weight:700; font-size: 1.2rem}
-      body.dark-mode .today{background:#ef4444;color:#fff;outline:2px solid #f8fafc}
+      #calendar tbody td.today{background:#000;color:#fff;font-weight:700;font-size:1.2rem}
       /* sábados y domingos (ligero, sin sobrescribir feriados) */
       #calendar tbody td:nth-child(1):not(.today):not([class*='holiday']){
         background:#ffe0e0;          /* domingo – rojo claro */
@@ -87,9 +86,24 @@
       .holiday-name{display:none}
 
       /* -------- SIDEBAR -------- */
-      #nextHolidayCard{border:1px solid #ced4da;border-radius:.25rem;background:#fff}
+      .holiday-summary{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.75rem;align-items:start}
+      #nextHolidayCard{min-width:0;flex-wrap:wrap;gap:.75rem;border:1px solid #ced4da;border-radius:.75rem;background:#fff}
+      .holiday-legend{min-width:0;padding:.65rem;border:1px solid #e2e8f0;border-radius:.75rem;background:#fff}
+      .holiday-legend-title{margin:0 0 .5rem;color:#64748b;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+      #legendList{display:grid;gap:.45rem}
+      #legendList li{display:flex;align-items:center;gap:.4rem;font-size:.75rem;line-height:1.2;overflow-wrap:anywhere}
+      #legendList .legend-bullet{width:.7rem;height:.7rem;flex:0 0 .7rem;margin-right:0}
+      body.dark-mode .holiday-legend{background:#111827;border-color:#334155}
+      body.dark-mode .holiday-legend-title{color:#94a3b8}
       body.dark-mode #nextHolidayCard{border-color:#334155;background:#111827}
-      #nextHolidayCard .day-circle{width:90px;height:90px;flex:0 0 90px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700}
+      .holiday-date{width:86px;min-height:100px;flex:0 0 86px;border-radius:.6rem;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:.4rem;font-weight:700;line-height:1.1}
+      .holiday-weekday,.holiday-month{font-size:.75rem;text-transform:capitalize}
+      .holiday-day{font-size:2.25rem;line-height:1.1}
+      .holiday-details{flex:1 1 100px;min-width:0}
+      .holiday-label{margin:0 0 .25rem;color:#64748b;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+      body.dark-mode .holiday-label{color:#94a3b8}
+      .holiday-count{margin:0 0 .3rem;font-weight:700;line-height:1.2}
+      .holiday-title{margin:0;font-size:.85rem;line-height:1.3;overflow-wrap:anywhere}
       .circle-inamovible{background:#4d96ff20}
       .circle-trasladable{background:#28a74533}
       .circle-puente{background:#ffc10733}
@@ -97,7 +111,18 @@
       .bullet-inamovible{background:#4d96ff}
       .bullet-trasladable{background:#28a745}
       .bullet-puente{background:#ffc107}
-      #holidayList li{font-size:.9rem;margin-bottom:.3rem}
+      #holidayList{display:grid;gap:.4rem}
+      .holiday-list-item{display:flex;align-items:center;gap:.65rem;padding:.45rem .6rem;border:1px solid #e2e8f0;border-radius:.6rem;background:#fff;font-size:.9rem;line-height:1.25}
+      .holiday-list-day{display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;flex:0 0 2rem;border-radius:.45rem;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+      .holiday-list-day.bullet-puente{color:#1f2937}
+      .holiday-list-name{min-width:0;overflow-wrap:anywhere}
+      .holiday-list-empty{padding:.65rem .75rem;border:1px dashed #cbd5e1;border-radius:.6rem;color:#64748b;font-size:.9rem}
+      body.dark-mode .holiday-list-item{background:#111827;border-color:#334155}
+      body.dark-mode .holiday-list-empty{border-color:#475569;color:#94a3b8}
+
+      @media (min-width: 992px){
+        html,body{overflow-y:hidden}
+      }
 
       @media (max-width: 575.98px){
         .timezone h5,.timezone p{font-size:1rem !important}

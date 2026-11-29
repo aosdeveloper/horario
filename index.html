@@ -50,13 +50,17 @@
 
       <!-- Columna derecha: Próximo feriado + leyenda + lista -->
       <div class="col-12 col-md-5 col-custom-right">
-        <div id="nextHolidayCard" class="p-3 d-flex align-items-start mb-3"></div>
-
-        <ul class="list-unstyled small mb-3" id="legendList">
-          <li><span class="legend-bullet bullet-inamovible"></span>Feriados inamovibles</li>
-          <li><span class="legend-bullet bullet-puente"></span>Días no laborables</li>
-          <li><span class="legend-bullet bullet-trasladable"></span>Feriados trasladables</li>
-        </ul>
+        <div class="holiday-summary mb-3">
+          <div id="nextHolidayCard" class="p-3 d-flex align-items-start"></div>
+          <div class="holiday-legend">
+            <h6 class="holiday-legend-title">Referencias</h6>
+            <ul class="list-unstyled mb-0" id="legendList">
+              <li><span class="legend-bullet bullet-inamovible"></span>Inamovibles</li>
+              <li><span class="legend-bullet bullet-puente"></span>No laborables</li>
+              <li><span class="legend-bullet bullet-trasladable"></span>Trasladables</li>
+            </ul>
+          </div>
+        </div>
 
         <h6 class="fw-bold mb-2">Feriados del mes</h6>
         <ul id="holidayList" class="list-unstyled small"></ul>

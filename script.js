@@ -227,7 +227,7 @@
 
       function renderHolidayList(list){
         const ul=document.getElementById('holidayList');
-        ul.innerHTML=list.length?list.map(it=>`<li><span class='legend-bullet bullet-${it.type}'></span>${it.day}: ${it.name}</li>`).join(''):'<li class="text-muted">Sin feriados este mes</li>';
+        ul.innerHTML=list.length?list.map(it=>`<li class='holiday-list-item'><span class='holiday-list-day bullet-${it.type}' aria-label='Día ${it.day}'>${it.day}</span><span class='holiday-list-name'>${it.name}</span></li>`).join(''):'<li class="holiday-list-empty">Sin feriados este mes</li>';
       }
 
       async function updateNextHolidayInfo(){
@@ -243,7 +243,8 @@
             const name=map[dateStr];
             const type=classify(name);
             const monthTxt=months[m];
-            card.innerHTML=`<div class='day-circle circle-${type} me-3'><span class='fs-2'>${d}</span><span style='font-size:.8rem'>${monthTxt.charAt(0).toUpperCase()+monthTxt.slice(1)}</span></div><div><p class='mb-1'><strong>Faltan ${diff} día${diff!==1?'s':''}</strong> para el próximo feriado</p><p class='mb-0 small'>Feriado ${name}</p></div>`;
+            const weekday=cur.toLocaleDateString('es-AR', {weekday:'long'});
+            card.innerHTML=`<div class='holiday-date circle-${type}' aria-label='${weekday} ${d} de ${monthTxt}'><span class='holiday-weekday'>${weekday}</span><span class='holiday-day'>${d}</span><span class='holiday-month'>${monthTxt}</span></div><div class='holiday-details'><p class='holiday-label'>Próximo feriado</p><p class='holiday-count'>${diff === 0 ? 'Es hoy' : `Faltan ${diff} día${diff!==1?'s':''}`}</p><p class='holiday-title'>${name}</p></div>`;
             return;
           }
           cur.setDate(cur.getDate()+1);
