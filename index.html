@@ -44,8 +44,12 @@
           <span id="calendar-title" class="fw-bold h2"></span>
           <button class="btn btn-outline-primary ms-2" id="nextMonth" aria-label="Mes siguiente" title="Mes siguiente">&rsaquo;</button>
           <button class="btn btn-outline-primary" id="nextYear" aria-label="Año siguiente" title="Año siguiente">&raquo;</button>
+          <button class="btn btn-outline-primary" id="goToday">Hoy</button>
         </div>
+        <p id="holidayStatus" class="holiday-status" role="status" aria-live="polite"></p>
+        <button id="retryHolidays" class="btn btn-sm btn-outline-primary mb-2" type="button" hidden>Reintentar</button>
         <div id="calendar" class="table-responsive"></div>
+        <p id="selectedHoliday" class="selected-holiday" role="status" aria-live="polite" hidden></p>
       </div>
 
       <!-- Columna derecha: Próximo feriado + leyenda + lista -->

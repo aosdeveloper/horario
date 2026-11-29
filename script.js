@@ -18,7 +18,7 @@
       const diffContainer = document.getElementById("diff");
       const sunriseContainer = document.getElementById("sunrise");
       const sunsetContainer = document.getElementById("sunset");
-      let calendarRenderPromise = null;
+      let calendarRenderVersion = 0;
       let lastRenderedLocalDate = getLocalDateKey();
       function getLocalDateKey(date = new Date()) {
         const year = date.getFullYear();
@@ -161,10 +161,12 @@
         const c=cache.load(y);if(c){holidaysByYear[y]=c;return c;}
         try{
           const r=await fetch(`${holidayApi}/${y}/${country}`);
+          if(!r.ok) throw new Error(`HTTP ${r.status}`);
           const d=await r.json();
+          if(!Array.isArray(d)) throw new Error('Respuesta de feriados inválida');
           const map={};d.forEach(h=>map[h.date]=h.localName||h.name);
           holidaysByYear[y]=map;cache.save(y,map);return map;
-        }catch(err){console.error(err);holidaysByYear[y]={};return {};}
+        }catch(err){console.error('No se pudieron consultar los feriados:',err);throw err;}
       }
       /* ------------- CALENDARIO ------------- */
       let monthOffset=0;
@@ -173,24 +175,57 @@
       document.getElementById('nextYear').onclick=()=>{monthOffset+=12;renderCalendar();};
       document.getElementById('prevMonth').onclick=()=>{monthOffset--;renderCalendar();};
       document.getElementById('nextMonth').onclick=()=>{monthOffset++;renderCalendar();};
+      document.getElementById('goToday').onclick=event=>{
+        const button=event.currentTarget;
+        button.classList.remove('today-clicked');
+        void button.offsetWidth;
+        button.classList.add('today-clicked');
+        monthOffset=0;
+        renderCalendar();
+      };
+
+      const holidayStatus=document.getElementById('holidayStatus');
+      const retryHolidays=document.getElementById('retryHolidays');
+      retryHolidays.onclick=()=>renderCalendar();
+      const selectedHoliday=document.getElementById('selectedHoliday');
+      let displayedHolidays={};
+      document.getElementById('calendar').addEventListener('click', event=>{
+        const button=event.target.closest('[data-holiday-date]');
+        if(!button) return;
+        const date=button.dataset.holidayDate;
+        const [year,month,day]=date.split('-').map(Number);
+        const label=new Date(year,month-1,day).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+        selectedHoliday.textContent=`${label}: ${displayedHolidays[date]}`;
+        selectedHoliday.hidden=false;
+      });
 
       function renderCalendar() {
-        if (!calendarRenderPromise) {
-          calendarRenderPromise = renderCalendarInternal().finally(() => {
-            calendarRenderPromise = null;
-          });
-        }
-        return calendarRenderPromise;
+        return renderCalendarInternal(++calendarRenderVersion);
       }
 
-      async function renderCalendarInternal(){
+      async function renderCalendarInternal(version){
         const today=new Date();
         const first=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);
         const y=first.getFullYear(),m=first.getMonth();
         const monthName=`${months[m]} ${y}`;
         calTitle.textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
 
-        const holidayMap=await fetchHolidays(y);
+        holidayStatus.textContent='Consultando feriados…';
+        retryHolidays.hidden=true;
+        selectedHoliday.hidden=true;
+        document.getElementById('holidayList').innerHTML='<li class="holiday-list-empty">Consultando feriados…</li>';
+        let holidayMap;
+        try {
+          holidayMap=await fetchHolidays(y);
+          if(version!==calendarRenderVersion) return;
+          holidayStatus.textContent='';
+        } catch (error) {
+          if(version!==calendarRenderVersion) return;
+          holidayMap={};
+          holidayStatus.textContent='No se pudieron cargar los feriados. Revisá tu conexión e intentá nuevamente.';
+          retryHolidays.hidden=false;
+        }
+        displayedHolidays=holidayMap;
         const wdays = weekdays;
         let html="<table class='table table-bordered text-center'><thead class='table-light'><tr>"+wdays.map(d=>`<th>${d}</th>`).join('')+"</tr></thead><tbody><tr>";
 
@@ -208,9 +243,9 @@
           const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
           const name=holidayMap[dateStr];
           let cls=[],type="";
-          if(name){type=classify(name);cls.push('holiday-'+type);listMonth.push({day:d,name,type});}
+          if(name){type=classify(name);cls.push('holiday-'+type);listMonth.push({day:d,name,type,weekday:new Date(y,m,d).toLocaleDateString('es-AR',{weekday:'long'})});}
           if (dateStr === getLocalDateKey(today)) cls.push('today');
-          html+=`<td class='${cls.join(' ')}'><span>${d}</span></td>`;
+          html+=name?`<td class='${cls.join(' ')}'><button type='button' class='holiday-day-button' data-holiday-date='${dateStr}' aria-label='Ver feriado del ${d} de ${months[m]}'><span>${d}</span></button></td>`:`<td class='${cls.join(' ')}'><span>${d}</span></td>`;
           if((firstWeekday+d)%7===0 && d!==daysInMonth) html+='</tr><tr>';
         }
 
@@ -221,22 +256,25 @@
         html+='</tr></tbody></table>';
         document.getElementById('calendar').innerHTML=html;
 
-        renderHolidayList(listMonth);
+        renderHolidayList(listMonth, !!holidayStatus.textContent);
         updateNextHolidayInfo();
       }
 
-      function renderHolidayList(list){
+      function renderHolidayList(list, failed=false){
         const ul=document.getElementById('holidayList');
-        ul.innerHTML=list.length?list.map(it=>`<li class='holiday-list-item'><span class='holiday-list-day bullet-${it.type}' aria-label='Día ${it.day}'>${it.day}</span><span class='holiday-list-name'>${it.name}</span></li>`).join(''):'<li class="holiday-list-empty">Sin feriados este mes</li>';
+        ul.innerHTML=list.length?list.map(it=>`<li class='holiday-list-item'><span class='holiday-list-day bullet-${it.type}' aria-label='Día ${it.day}'>${it.day}</span><span class='holiday-list-name'><span class='holiday-list-weekday'>${it.weekday}</span>${it.name}</span></li>`).join(''):`<li class="holiday-list-empty">${failed?'No se pudo cargar el listado.':'Sin feriados este mes'}</li>`;
       }
 
       async function updateNextHolidayInfo(){
         const card=document.getElementById('nextHolidayCard');
+        card.textContent='Consultando próximo feriado…';
         const today=new Date();
         let cur=new Date(today);
         for(let i=0;i<400;i++){ // buscar próximo dentro de ~1 año
           const y=cur.getFullYear(),m=cur.getMonth(),d=cur.getDate();
-          const map=await fetchHolidays(y);
+          let map;
+          try { map=await fetchHolidays(y); }
+          catch (error) { card.textContent='No se pudo consultar el próximo feriado.'; return; }
           const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
           if(map[dateStr]){
             const diff=Math.round((cur-today)/(1000*60*60*24));
