@@ -61,8 +61,8 @@
       body.dark-mode #calendar thead th{background:#1e4f82;color:#f8fafc}
       #calendar td span{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;}
       #calendar tbody td{transition:filter .15s ease}
-      #calendar tbody td:hover{filter:brightness(.93)}
-      body.dark-mode #calendar tbody td:hover{filter:brightness(1.2)}
+      #calendar tbody td:not(.today):hover{filter:brightness(.93)}
+      body.dark-mode #calendar tbody td:not(.today):hover{filter:brightness(1.2)}
       .holiday-day-button{padding:0;border:0;background:transparent;color:inherit;border-radius:50%}
       .holiday-day-button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       .holiday-status:empty{display:none}
@@ -71,15 +71,31 @@
       body.dark-mode .holiday-status{color:#cbd5e1}
       body.dark-mode .selected-holiday{background:#1e3a5f;color:#e5e7eb}
 
-      #calendar tbody td.today{background:#000;color:#fff;font-weight:700;font-size:1.2rem}
-      #calendar tbody td.today{animation:today-background 3s ease-in-out infinite}
-      #calendar tbody td.today>span,#calendar tbody td.today .holiday-day-button{animation:today-appear .65s ease-out}
-      #goToday.today-clicked{animation:today-button .4s ease-out}
-      @keyframes today-appear{0%{transform:scale(.6);opacity:.25}65%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
-      @keyframes today-background{0%,100%{background-color:#000}50%{background-color:#303030}}
-      @keyframes today-button{0%{transform:scale(1)}40%{transform:scale(.9)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
-      @media (prefers-reduced-motion: reduce){
-        #calendar tbody td.today,#calendar tbody td.today>span,#calendar tbody td.today .holiday-day-button,#goToday.today-clicked{animation:none}
+      #calendar tbody td.today,
+      #calendar tbody td.today:hover{
+        background-color:#000;
+        color:#fff;
+        font-weight:700;
+        font-size:1.2rem;
+        transition:none;
+        filter:none;
+        box-shadow:none;
+        animation:none;
+        transform:none;
+      }
+      body.dark-mode #calendar tbody td.today,
+      body.dark-mode #calendar tbody td.today:hover{
+        background-color:#d1d5db;
+        color:#111827;
+      }
+      #calendar tbody td.today span,
+      #calendar tbody td.today .holiday-day-button{
+        background:transparent;
+        color:inherit;
+        border-radius:0;
+        box-shadow:none;
+        animation:none;
+        transform:none;
       }
       /* sábados y domingos (ligero, sin sobrescribir feriados) */
       #calendar tbody td:nth-child(1):not(.today):not([class*='holiday']){
