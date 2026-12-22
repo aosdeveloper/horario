@@ -20,7 +20,7 @@ Para que la instalación PWA y el funcionamiento sin conexión estén disponible
 
 ## Datos y conexión
 
-La hora y la fecha principales se calculan con el reloj del dispositivo. La aplicación consulta servicios externos para comparar la hora y obtener los datos astronómicos; consulta la API de feriados de Nager.Date para Argentina. Los feriados se guardan temporalmente en el almacenamiento local del navegador. Estas funciones requieren conexión a internet y pueden no actualizarse sin ella.
+La hora y la fecha principales se calculan con el reloj del dispositivo. La aplicación consulta servicios externos para comparar la hora y obtener los feriados de Nager.Date para Argentina. Los feriados se guardan temporalmente en el almacenamiento local del navegador. El amanecer y atardecer se calculan localmente, sin conexión ni clave de API, con las [ecuaciones aproximadas de NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) y la zona horaria de Mendoza. Los horarios astronómicos pueden diferir de lo que se observa por las montañas y las condiciones atmosféricas.
 
 La ubicación astronómica está configurada para Mendoza, Argentina (latitud `-32.889`, longitud `-68.845`).
 
@@ -38,7 +38,7 @@ Se usa el test runner integrado de Node.js, sin dependencias adicionales. Desde 
 node --test tests/*.test.js
 ```
 
-GitHub Actions ejecuta estas pruebas automáticamente en cada `push` o `pull request` de este repositorio, y también permite iniciarlas manualmente. Las pruebas cubren la clasificación de feriados y la conversión de horarios al formato de 24 horas.
+GitHub Actions ejecuta estas pruebas automáticamente en cada `push` o `pull request` de este repositorio, y también permite iniciarlas manualmente. Las pruebas cubren la clasificación de feriados, la conversión de horarios al formato de 24 horas y el cálculo de amanecer/atardecer.
 
 ## Licencia
 

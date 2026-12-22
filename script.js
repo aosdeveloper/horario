@@ -1,7 +1,8 @@
       const CONFIG = {
-        weatherApiKey: "0da3a83b3f714bdcba3161354242111",
+
         latitude: -32.889,
         longitude: -68.845,
+        solarTimeZone: "America/Argentina/Mendoza",
         holidayApi: "https://date.nager.at/api/v3/PublicHolidays",
         country: "AR",
         timeApis: [
@@ -57,15 +58,7 @@
         setTimeout(updateTime, 1000);
       }
       updateTime();
-      function getTodayDate() {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, "0");
-        const day = String(today.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-      }
-
-      const { classify, convertTo24Hour } = window.HorarioUtils;
+      const { classify, getSolarTimes } = window.HorarioUtils;
 
       async function getNTPTime() {
         for (const timeApi of CONFIG.timeApis) {
@@ -85,32 +78,24 @@
         return Date.now();
       }
 
-      async function updateWeatherAndNTP() {
-        try {
-          const weatherResponse = await fetch(
-            `https://api.weatherapi.com/v1/astronomy.json?key=${CONFIG.weatherApiKey}&q=${CONFIG.latitude},${CONFIG.longitude}&dt=${getTodayDate()}`
-          );
-          if (!weatherResponse.ok) throw new Error(`WeatherAPI HTTP ${weatherResponse.status}`);
-          const weatherData = await weatherResponse.json();
-          const sunrise = weatherData.astronomy.astro.sunrise;
-          const sunset = weatherData.astronomy.astro.sunset;
-
-          sunriseContainer.textContent = convertTo24Hour(sunrise);
-          sunsetContainer.textContent = convertTo24Hour(sunset);
-
-          const ntpTime = await getNTPTime();
-          const now = new Date();
-          const ntpDiff = (ntpTime - now) / 1000;
-          diffContainer.textContent = ntpDiff.toFixed(3);
-
-        } catch (error) {
-          console.error("No se pudieron actualizar clima y NTP:", error);
-          diffContainer.textContent = "Error al obtener datos.";
-        }
-        setTimeout(updateWeatherAndNTP, CONFIG.refreshInterval);
+      function updateSolarTimes() {
+        const { sunrise, sunset } = getSolarTimes(
+          new Date(), CONFIG.latitude, CONFIG.longitude, CONFIG.solarTimeZone
+        );
+        sunriseContainer.textContent = sunrise ?? "-";
+        sunsetContainer.textContent = sunset ?? "-";
       }
 
-
+      async function updateNTP() {
+        try {
+          const ntpTime = await getNTPTime();
+          diffContainer.textContent = ((ntpTime - Date.now()) / 1000).toFixed(3);
+        } catch (error) {
+          console.error("No se pudo actualizar NTP:", error);
+          diffContainer.textContent = "Error al obtener datos.";
+        }
+        setTimeout(updateNTP, CONFIG.refreshInterval);
+      }
 
       /* ------------- THEME ------------- */
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -292,7 +277,9 @@
       setInterval(renderCalendar, CONFIG.refreshInterval);
       // Inicializar
       renderCalendar();
-      updateWeatherAndNTP();
+      updateSolarTimes();
+      setInterval(updateSolarTimes, 60 * 1000);
+      updateNTP();
 
       /* ------------- PWA ------------- */
       let deferredInstallPrompt = null;
