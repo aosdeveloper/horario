@@ -18,6 +18,7 @@ test("la aplicación muestra el sol incluso con servicios de red desconectados",
   };
   const intervals = new Map();
   const requests = [];
+  const windowListeners = new Map();
   let now = Date.parse("2026-12-22T15:00:00Z");
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [now])); }
@@ -32,7 +33,7 @@ test("la aplicación muestra el sol incluso con servicios de red desconectados",
   };
   vm.runInNewContext(fs.readFileSync(require.resolve("../script.js"), "utf8"), {
     document,
-    window: { HorarioUtils: utils, addEventListener() {} },
+    window: { HorarioUtils: utils, addEventListener: (name, fn) => windowListeners.set(name, fn) },
     navigator: {},
     localStorage: { getItem: () => null, setItem() {} },
     getComputedStyle: () => ({ fontWeight: "400", fontFamily: "sans-serif" }),
@@ -47,7 +48,17 @@ test("la aplicación muestra el sol incluso con servicios de red desconectados",
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(element("sunrise").textContent, "06:24");
   assert.equal(element("sunset").textContent, "20:44");
-  assert.ok(element(".time-container").textContent);
+  const time = element(".time-container");
+  assert.ok(time.textContent);
+  // Simula el paso de móvil a escritorio y el límite de ancho del contenido.
+  const sizes = [];
+  for (const width of [351, 744, 967, 968, 1076, 1076]) {
+    time.clientWidth = width;
+    windowListeners.get("resize")();
+    sizes.push(parseFloat(time.style.fontSize));
+  }
+  assert.ok(sizes.every((size, index) => !index || size >= sizes[index - 1]));
+  assert.equal(sizes.at(-1), sizes.at(-2));
   assert.ok(element("calendar-title").textContent.includes("2026"));
   assert.ok(requests.some((url) => /date\.nager\.at/.test(url)));
   assert.ok(requests.some((url) => /utctime\.app/.test(url)));
@@ -58,4 +69,11 @@ test("la aplicación muestra el sol incluso con servicios de red desconectados",
   const expected = getSolarTimes(new Date(now), -32.889, -68.845, "America/Argentina/Mendoza");
   assert.equal(element("sunrise").textContent, expected.sunrise);
   assert.equal(element("sunset").textContent, expected.sunset);
+});
+
+// El cálculo de fitTime debe prevalecer al cruzar cualquier breakpoint.
+test("el CSS del reloj no invalida el ajuste de tamaño de fitTime", () => {
+  const css = fs.readFileSync(require.resolve("../styles.css"), "utf8");
+  assert.ok(!/\.time-container\s*\{[^}]*font-size\s*:[^;}]*!important/i.test(css),
+    "El tamaño del reloj no debe quedar limitado por una regla CSS !important");
 });

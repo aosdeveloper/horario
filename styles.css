@@ -158,12 +158,12 @@
       body.dark-mode .holiday-list-weekday{color:#94a3b8}
       body.dark-mode .holiday-list-empty{border-color:#475569;color:#94a3b8}
 
-      @media (min-width: 992px){
+      /* En ventanas bajas, permitir scroll de página sin reducir el reloj. */
+      @media (min-width: 992px) and (min-height: 600px){
         html,body{height:100%;overflow-y:hidden}
         body{display:flex;flex-direction:column}
         body>.row{flex:1;min-height:0}
         .col-custom-left,.col-custom-right{max-height:100%;overflow-y:auto}
-        .time-container{font-size:min(10vw, 20vh) !important}
       }
 
       @media (max-width: 575.98px){
