@@ -77,3 +77,11 @@ test("el CSS del reloj no invalida el ajuste de tamaño de fitTime", () => {
   assert.ok(!/\.time-container\s*\{[^}]*font-size\s*:[^;}]*!important/i.test(css),
     "El tamaño del reloj no debe quedar limitado por una regla CSS !important");
 });
+
+test("la hoja de estilos versionada también se guarda para uso sin conexión", () => {
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const sw = fs.readFileSync(require.resolve("../sw.js"), "utf8");
+  const cssPath = html.match(/href="(\.\/styles\.css\?v=\d+)"/)?.[1];
+  assert.ok(cssPath, "Versionar el CSS evita mostrar los estilos anteriores desde la caché");
+  assert.ok(sw.includes(JSON.stringify(cssPath)), "El CSS versionado debe formar parte del app shell");
+});
