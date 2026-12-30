@@ -179,3 +179,43 @@
         .holiday-legend{padding:.55rem}
       }
 
+
+      /* -------- HERRAMIENTAS -------- */
+      .tools-section{margin:.7rem 0 1rem;display:grid;gap:.65rem}
+      .tools-title{font-size:1rem;font-weight:700;margin:0;color:#1e3a5f}
+      .tool-card{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:.8rem;min-width:0}
+      .tool-card h3{font-size:.95rem;font-weight:700;margin:0 0 .4rem}
+      .tool-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+      .tool-heading h3{margin:0}
+      .tool-status{margin:.35rem 0 .55rem;color:#475569;font-size:.82rem;overflow-wrap:anywhere}
+      .tool-note{font-size:.73rem;line-height:1.4;color:#64748b;margin:.35rem 0 0}
+      .tool-note:empty{display:none}
+      .tool-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+      .tool-card [hidden]{display:none !important}
+      .timer-display{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center}
+      #timer-tool.is-ringing{border-color:#dc3545;background:#fff5f5}
+      #timer-tool.is-ringing .timer-display{color:#b91c1c}
+      .timer-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+      .timer-form label{font-size:.8rem;font-weight:700;display:block;margin-bottom:.25rem}
+      .tool-input-row{display:flex;gap:.35rem;align-items:center}
+      .timer-form input{background:#f8fafc;color:inherit;min-width:0;width:100%;font:inherit;font-size:.9rem;border:1px solid #cbd5e1;border-radius:.4rem;padding:.35rem .4rem}
+      .tool-card button:focus-visible,.tool-card input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+      .weather-now{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.45rem 0 .65rem}
+      .weather-icon{font-size:2rem;line-height:1.2}
+      .weather-temp{font-size:2rem;font-variant-numeric:tabular-nums}
+      .weather-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
+      .weather-day{background:#f1f5f9;border-radius:.45rem;padding:.4rem .2rem;text-align:center;font-size:.74rem;line-height:1.4;min-width:0}
+      .weather-day strong,.weather-day span{display:block}
+      .weather-day .day-icon{font-size:1.3rem;margin:.1rem 0}
+      body.dark-mode .tools-title{color:#bfdbfe}
+      body.dark-mode .tool-card{background:#111827;border-color:#334155}
+      body.dark-mode .tool-status,body.dark-mode .tool-note{color:#cbd5e1}
+      body.dark-mode .timer-form input{background:#1e293b;border-color:#475569;color-scheme:dark}
+      body.dark-mode #timer-tool.is-ringing{background:#401b24;border-color:#f87171}
+      body.dark-mode #timer-tool.is-ringing .timer-display{color:#fca5a5}
+      body.dark-mode .weather-day{background:#1e293b}
+      body.dark-mode .tool-note a{color:#93c5fd}
+      @media (max-width:420px){
+        .timer-forms{grid-template-columns:1fr}
+        .weather-days{grid-template-columns:repeat(auto-fit,minmax(4.4rem,1fr))}
+      }

@@ -1,0 +1,306 @@
+(function (root, factory) {
+  const tools = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = tools;
+  else tools.init(root, root.document);
+})(typeof window !== "undefined" ? window : globalThis, function () {
+  "use strict";
+  const TIMER_KEY = "horario.timer.v1";
+  const MENDOZA = { latitude: -32.89, longitude: -68.85 };
+  const MAX_DURATION = 10080;
+
+  function durationDeadline(minutes, now = Date.now()) {
+    const n = Number(minutes);
+    return Number.isInteger(n) && n >= 1 && n <= MAX_DURATION ? now + n * 60000 : null;
+  }
+
+  function alarmDeadline(value, now = Date.now()) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return null;
+    const [hour, minute] = value.split(":").map(Number);
+    const target = new Date(now);
+    target.setHours(hour, minute, 0, 0);
+    if (target.getTime() <= now) target.setDate(target.getDate() + 1);
+    return target.getTime();
+  }
+
+  function remaining(target, now = Date.now()) {
+    const seconds = Math.max(0, Math.ceil((target - now) / 1000));
+    return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => String(value).padStart(2, "0")).join(":");
+  }
+
+  function parseTimer(raw) {
+    try {
+      const data = JSON.parse(raw);
+      return data && Number.isFinite(data.target) && data.target > 0 &&
+        ["duration", "alarm"].includes(data.mode) ? { target: data.target, mode: data.mode } : null;
+    } catch (_) { return null; }
+  }
+
+  function approximateLocation(latitude, longitude) {
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+    return { latitude: Math.round(latitude * 100) / 100, longitude: Math.round(longitude * 100) / 100 };
+  }
+
+  function weatherUrl(coords) {
+    const params = new URLSearchParams({
+      latitude: String(coords.latitude),
+      longitude: String(coords.longitude),
+      current: "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      timezone: "auto",
+      forecast_days: "5"
+    });
+    return "https://api.open-meteo.com/v1/forecast?" + params.toString();
+  }
+
+  function weatherCondition(code, isDay = 1) {
+    if (code === 0) return [isDay === 0 ? "🌙" : "☀️", "Despejado"];
+    if (code === 1 || code === 2) return ["🌤️", "Parcialmente nublado"];
+    if (code === 3) return ["☁️", "Nublado"];
+    if ([45, 48].includes(code)) return ["🌫️", "Niebla"];
+    if ([51, 53, 55, 56, 57].includes(code)) return ["🌦️", "Llovizna"];
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ["🌧️", "Lluvia"];
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return ["❄️", "Nieve"];
+    if ([95, 96, 99].includes(code)) return ["⛈️", "Tormenta"];
+    return ["—", "Sin datos"];
+  }
+
+  const validNumber = value => typeof value === "number" && Number.isFinite(value);
+  const numberLabel = (value, unit) => validNumber(value) ? Math.round(value) + unit : "—";
+
+  function parseWeather(data) {
+    const c = data && data.current, d = data && data.daily;
+    if (!c || !validNumber(c.temperature_2m) || !d || !Array.isArray(d.time) || !d.time.length) {
+      throw new Error("Pronóstico inválido");
+    }
+    return {
+      current: {
+        temperature: numberLabel(c.temperature_2m, "°"),
+        feels: numberLabel(c.apparent_temperature, "°"),
+        wind: numberLabel(c.wind_speed_10m, " km/h"),
+        condition: weatherCondition(c.weather_code, c.is_day)
+      },
+      days: d.time.slice(0, 5).map((date, i) => ({
+        date: String(date),
+        condition: weatherCondition(d.weather_code?.[i]),
+        high: numberLabel(d.temperature_2m_max?.[i], "°"),
+        low: numberLabel(d.temperature_2m_min?.[i], "°"),
+        rain: numberLabel(d.precipitation_probability_max?.[i], "%")
+      }))
+    };
+  }
+
+  function initTimer(win, doc) {
+    const el = id => doc.getElementById(id);
+    const card = el("timer-tool");
+    if (!card) return;
+    const display = el("timer-display"), status = el("timer-status"), soundStatus = el("timer-sound-status");
+    const forms = el("timer-forms"), cancel = el("timer-cancel"), stop = el("timer-stop"), enable = el("timer-enable-sound");
+    let state = null;
+    try { state = parseTimer(win.localStorage.getItem(TIMER_KEY)); } catch (_) {}
+    let audio = null, nextBeep = 0, ringingAt = null;
+
+    function save(value) {
+      state = value;
+      try {
+        if (state) win.localStorage.setItem(TIMER_KEY, JSON.stringify(state));
+        else win.localStorage.removeItem(TIMER_KEY);
+      } catch (_) { /* The timer remains usable without storage. */ }
+    }
+    async function unlockSound() {
+      try {
+        const Audio = win.AudioContext || win.webkitAudioContext;
+        if (!Audio) throw new Error("Audio no disponible");
+        audio ||= new Audio();
+        await audio.resume();
+        if (audio.state !== "running") throw new Error("Audio suspendido");
+        soundStatus.textContent = "";
+      } catch (_) {
+        soundStatus.textContent = "No se pudo activar el sonido. El aviso visual seguirá disponible.";
+      }
+      render();
+    }
+    function beep() {
+      if (!audio || audio.state !== "running") return;
+      // Short, non-musical alert tones with a gentle volume envelope.
+      try {
+        for (let i = 0; i < 3; i++) {
+          const t = audio.currentTime + i * .27;
+          const oscillator = audio.createOscillator(), gain = audio.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = 850;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(.14, t + .025);
+          gain.gain.exponentialRampToValueAtTime(.001, t + .19);
+          oscillator.connect(gain).connect(audio.destination);
+          oscillator.start(t);
+          oscillator.stop(t + .2);
+        }
+      } catch (_) { soundStatus.textContent = "No se pudo reproducir el sonido."; }
+    }
+    function render() {
+      const now = Date.now(), ringing = !!state && now >= state.target;
+      card.classList.toggle("is-ringing", ringing);
+      forms.hidden = !!state;
+      cancel.hidden = !state || ringing;
+      stop.hidden = !ringing;
+      enable.hidden = !state || !!(audio && audio.state === "running");
+      display.textContent = state ? remaining(state.target, now) : "00:00:00";
+      const message = !state ? "Elegí los minutos o la hora de la alarma."
+        : ringing ? "¡Tiempo cumplido!" : (state.mode === "alarm" ? "Alarma: " : "Finaliza: ") +
+          new Date(state.target).toLocaleString("es-AR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+      if (status.textContent !== message) status.textContent = message;
+      if (ringing) {
+        if (ringingAt === null) { ringingAt = now; nextBeep = 0; }
+        if (now - ringingAt < 60000 && now >= nextBeep && audio?.state === "running") {
+          beep(); nextBeep = now + 1500;
+        }
+      } else {
+        ringingAt = null;
+        nextBeep = 0;
+      }
+    }
+    function start(target, mode) {
+      if (!target || state) return;
+      save({ target, mode });
+      render();
+      unlockSound();
+    }
+    el("timer-duration-form").addEventListener("submit", event => {
+      event.preventDefault();
+      start(durationDeadline(el("timer-minutes").value), "duration");
+    });
+    el("timer-alarm-form").addEventListener("submit", event => {
+      event.preventDefault();
+      start(alarmDeadline(el("timer-time").value), "alarm");
+    });
+    const clear = () => { save(null); soundStatus.textContent = ""; render(); };
+    cancel.addEventListener("click", clear);
+    stop.addEventListener("click", clear);
+    enable.addEventListener("click", () => { ringingAt = null; unlockSound(); });
+    win.addEventListener("storage", event => {
+      if (event.key === TIMER_KEY) { state = parseTimer(event.newValue); render(); }
+    });
+    doc.addEventListener("visibilitychange", render);
+    win.addEventListener("focus", render);
+    win.setInterval(render, 250);
+    render();
+  }
+
+  function initWeather(win, doc) {
+    const el = id => doc.getElementById(id);
+    if (!el("weather-tool")) return;
+    const locate = el("weather-locate"), refresh = el("weather-refresh"), reset = el("weather-default");
+    const status = el("weather-status"), label = el("weather-location"), results = el("weather-result");
+    let coords = MENDOZA, custom = false, version = 0, locating = false, lastSuccess = 0;
+
+    function render(data) {
+      const c = data.current;
+      el("weather-icon").textContent = c.condition[0];
+      el("weather-temp").textContent = c.temperature;
+      el("weather-condition").textContent = c.condition[1];
+      el("weather-detail").textContent = "Sensación " + c.feels + " · Viento " + c.wind;
+      const days = el("weather-days");
+      days.replaceChildren();
+      for (const day of data.days) {
+        const card = doc.createElement("div");
+        card.className = "weather-day";
+        const date = new Date(day.date + "T12:00:00");
+        const name = doc.createElement("strong");
+        name.textContent = Number.isNaN(date.getTime()) ? day.date :
+          date.toLocaleDateString("es-AR", { weekday: "short", day: "numeric" });
+        const icon = doc.createElement("span");
+        icon.className = "day-icon";
+        icon.textContent = day.condition[0];
+        icon.title = day.condition[1];
+        icon.setAttribute("aria-label", day.condition[1]);
+        const temp = doc.createElement("span");
+        temp.textContent = day.low + " / " + day.high;
+        const rain = doc.createElement("span");
+        rain.textContent = "Lluvia " + day.rain;
+        card.append(name, icon, temp, rain);
+        days.append(card);
+      }
+      results.hidden = false;
+    }
+
+    async function load() {
+      const token = ++version;
+      status.textContent = "Consultando el pronóstico…";
+      refresh.disabled = true;
+      let controller, timeout;
+      try {
+        controller = new AbortController();
+        timeout = win.setTimeout(() => controller.abort(), 12000);
+        const response = await win.fetch(weatherUrl(coords), { signal: controller.signal });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = parseWeather(await response.json());
+        if (token !== version) return;
+        render(data);
+        lastSuccess = Date.now();
+        status.textContent = "Actualizado " + new Date(lastSuccess).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+      } catch (_) {
+        if (token !== version) return;
+        status.textContent = results.hidden ? "No se pudo cargar el pronóstico. Revisá la conexión y reintentá."
+          : "No se pudo actualizar. Se muestra el último pronóstico de esta sesión.";
+      } finally {
+        if (timeout) win.clearTimeout(timeout);
+        if (token === version) refresh.disabled = false;
+      }
+    }
+
+    function setLocation(next, isCustom) {
+      coords = next;
+      custom = isCustom;
+      results.hidden = true;
+      lastSuccess = 0;
+      label.textContent = custom ? "Tu ubicación aproximada" : "Mendoza (ubicación de referencia)";
+      reset.hidden = !custom;
+      load();
+    }
+
+    function locateCurrent() {
+      const geo = win.navigator.geolocation;
+      if (locating) return;
+      if (!geo) {
+        label.textContent = (custom ? "Tu ubicación aproximada" : "Mendoza (ubicación de referencia)") + " · ubicación no disponible";
+        return;
+      }
+      locating = true;
+      locate.disabled = true;
+      const finish = () => { locating = false; locate.disabled = false; };
+      geo.getCurrentPosition(position => {
+        finish();
+        const next = approximateLocation(position.coords.latitude, position.coords.longitude);
+        if (next) {
+          try { win.localStorage.setItem("horario.weather.useLocation", "true"); } catch (_) {}
+          setLocation(next, true);
+        } else label.textContent = (custom ? "Tu ubicación aproximada" : "Mendoza (ubicación de referencia)") + " · ubicación no disponible";
+      }, () => {
+        finish();
+        label.textContent = (custom ? "Tu ubicación aproximada" : "Mendoza (ubicación de referencia)") + " · ubicación no disponible";
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
+    }
+    locate.addEventListener("click", locateCurrent);
+    refresh.addEventListener("click", load);
+    reset.addEventListener("click", () => {
+      try { win.localStorage.removeItem("horario.weather.useLocation"); } catch (_) {}
+      setLocation(MENDOZA, false);
+    });
+    win.setInterval(() => { if (!doc.hidden && Date.now() - lastSuccess >= 30 * 60000 && !refresh.disabled) load(); }, 30 * 60000);
+    load();
+    // Remember only the preference, not coordinates; do not prompt on startup.
+    try {
+      if (win.localStorage.getItem("horario.weather.useLocation") === "true" && win.navigator.permissions) {
+        win.navigator.permissions.query({ name: "geolocation" }).then(permission => {
+          if (permission.state === "granted") locateCurrent();
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function init(win, doc) { initTimer(win, doc); initWeather(win, doc); }
+  return { durationDeadline, alarmDeadline, remaining, parseTimer, approximateLocation,
+    weatherUrl, weatherCondition, parseWeather, initTimer, initWeather, init };
+});

@@ -9,6 +9,7 @@ Aplicación web instalable que reúne un reloj en tiempo real y un calendario de
 - Muestra el amanecer y el atardecer de Mendoza.
 - Permite navegar por meses y consultar los feriados argentinos, con una leyenda por tipo.
 - Indica cuántos días faltan para el próximo feriado.
+- Incluye una sección Herramientas debajo del calendario: temporizador por minutos o alarma a una hora local, con aviso sonoro y visual; pronóstico actual y de cinco días.
 - Incluye tema claro y oscuro; recuerda la preferencia en el navegador.
 - Puede instalarse como aplicación (PWA) en navegadores compatibles y conserva sus archivos principales para abrirse sin conexión.
 
@@ -23,6 +24,8 @@ Para que la instalación PWA y el funcionamiento sin conexión estén disponible
 La hora y la fecha principales se calculan con el reloj del dispositivo. La aplicación consulta servicios externos para comparar la hora y obtener los feriados de Nager.Date para Argentina. Los feriados se guardan temporalmente en el almacenamiento local del navegador. El amanecer y atardecer se calculan localmente, sin conexión ni clave de API, con las [ecuaciones aproximadas de NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) y la zona horaria de Mendoza. Los horarios astronómicos pueden diferir de lo que se observa por las montañas y las condiciones atmosféricas.
 
 La ubicación astronómica está configurada para Mendoza, Argentina (latitud `-32.889`, longitud `-68.845`).
+
+El temporizador usa un plazo absoluto guardado localmente y vuelve a calcular el tiempo restante al reabrir la página. El sonido requiere una interacción del usuario y que el navegador permita audio; no se garantiza la alarma con la app cerrada o el dispositivo suspendido. El pronóstico usa [Open-Meteo](https://open-meteo.com/) (datos CC BY 4.0, uso no comercial), sin clave API. Por defecto consulta Mendoza y, si elegís «Usar mi ubicación», solicita permiso al navegador y envía solamente coordenadas redondeadas a dos decimales al proveedor. No guarda esas coordenadas de forma persistente.
 
 ## Tecnologías
 
