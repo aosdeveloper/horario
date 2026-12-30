@@ -96,16 +96,25 @@
     const button = doc.getElementById(id + "-toggle");
     const panel = doc.getElementById(id + "-panel");
     const label = doc.getElementById(id + "-toggle-label");
+    const card = doc.getElementById(id + "-tool");
+    const section = doc.getElementById("tools-section");
     if (!button || !panel || !label) return;
+    function syncLayout() {
+      card?.classList.toggle("is-collapsed", panel.hidden);
+      section?.classList.toggle("has-open-tool", ["timer", "weather"].some(name =>
+        doc.getElementById(name + "-panel")?.hidden === false));
+    }
     function setExpanded(expanded) {
       panel.hidden = !expanded;
       button.setAttribute("aria-expanded", String(expanded));
       label.textContent = expanded ? "Ocultar" : "Mostrar";
+      syncLayout();
       onChange(expanded);
     }
     panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
     label.textContent = "Mostrar";
+    syncLayout();
     button.addEventListener("click", () => setExpanded(panel.hidden));
   }
 

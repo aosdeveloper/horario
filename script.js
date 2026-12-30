@@ -304,8 +304,4 @@
         installBtn.classList.add("d-none");
       });
 
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
-        });
-      }
+      // El registro y la comprobación de versiones se gestionan en horario-update.js.

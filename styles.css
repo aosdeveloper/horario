@@ -232,3 +232,19 @@
       body.dark-mode .tool-toggle-label,body.dark-mode .timer-summary{color:#93c5fd}
       body.dark-mode .tool-panel{border-color:#334155}
       body.dark-mode #timer-tool.is-ringing .timer-summary{color:#fca5a5}
+
+      /* Controles compactos en una fila; los paneles abiertos conservan su ancho. */
+      .tools-section:not(.has-open-tool){grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.4rem 0 .6rem}
+      .tools-title{grid-column:1/-1}
+      .tool-name-compact{display:none}
+      .tool-card.is-collapsed{padding:0;border-radius:.5rem}
+      .tool-card.is-collapsed .tool-toggle-title{font-size:.82rem}
+      .tool-card.is-collapsed .tool-toggle{min-height:34px;padding:.25rem .55rem;gap:.25rem;border-radius:.5rem}
+      .tool-card.is-collapsed .tool-name-full{display:none}
+      .tool-card.is-collapsed .tool-name-compact{display:inline}
+      .tool-card.is-collapsed .tool-toggle-label{font-size:0;gap:0}
+      .tool-card.is-collapsed .timer-summary{margin:0 .55rem .35rem;font-size:.7rem}
+      @media(pointer:coarse){.tool-card.is-collapsed .tool-toggle{min-height:44px}}
+      .app-update-status{display:block;font-size:.75rem;color:#475569}
+      .app-update-status:empty{display:none}
+      body.dark-mode .app-update-status{color:#cbd5e1}

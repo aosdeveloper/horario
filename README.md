@@ -9,7 +9,7 @@ Aplicación web instalable que reúne un reloj en tiempo real y un calendario de
 - Muestra el amanecer y el atardecer de Mendoza.
 - Permite navegar por meses y consultar los feriados argentinos, con una leyenda por tipo.
 - Indica cuántos días faltan para el próximo feriado.
-- Incluye una sección Herramientas debajo del calendario: temporizador por minutos o alarma a una hora local, con aviso sonoro y visual; pronóstico actual y de cinco días. Ambas herramientas se muestran plegadas al abrir la aplicación y se expanden o cierran por separado. El temporizador sigue funcionando cuando se pliega su panel.
+- Incluye una sección Herramientas debajo del calendario: temporizador por minutos o alarma a una hora local, con aviso sonoro y visual; pronóstico actual y de cinco días. Ambas herramientas se muestran plegadas en una fila compacta al abrir la aplicación y se expanden o cierran por separado. El temporizador sigue funcionando cuando se pliega su panel.
 - Incluye tema claro y oscuro; recuerda la preferencia en el navegador.
 - Puede instalarse como aplicación (PWA) en navegadores compatibles y conserva sus archivos principales para abrirse sin conexión.
 
@@ -26,6 +26,8 @@ La hora y la fecha principales se calculan con el reloj del dispositivo. La apli
 La ubicación astronómica está configurada para Mendoza, Argentina (latitud `-32.889`, longitud `-68.845`).
 
 El temporizador usa un plazo absoluto guardado localmente y vuelve a calcular el tiempo restante al reabrir la página. El sonido requiere una interacción del usuario y que el navegador permita audio; no se garantiza la alarma con la app cerrada o el dispositivo suspendido. El pronóstico usa [Open-Meteo](https://open-meteo.com/) (datos CC BY 4.0, uso no comercial), sin clave API. Por defecto consulta Mendoza y, si elegís «Usar mi ubicación», solicita permiso al navegador y envía solamente coordenadas redondeadas a dos decimales al proveedor. No guarda esas coordenadas de forma persistente.
+
+La versión se muestra junto al reloj. La aplicación instalada consulta la versión publicada al abrirse, volver al primer plano y periódicamente, con un botón para comprobar actualizaciones manualmente. Si una alarma está activa, aplaza la recarga hasta que se cancele o se detenga. Las versiones anteriores pueden requerir cerrar y volver a abrir la app una vez para recibir este mecanismo. La caché de la PWA se renueva por versión y conserva el funcionamiento sin conexión.
 
 ## Tecnologías
 
