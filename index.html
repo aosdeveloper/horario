@@ -8,7 +8,7 @@
     <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="./styles.css?v=47" />
+    <link rel="stylesheet" href="./styles.css?v=48" />
   </head>
   <body class="light-mode">
     <!-- RELOJ -->
@@ -53,56 +53,71 @@
         <section class="tools-section" aria-labelledby="tools-title">
           <h2 class="tools-title" id="tools-title">Herramientas</h2>
           <section class="tool-card" id="timer-tool" aria-labelledby="timer-title">
-            <h3 id="timer-title">Temporizador y alarma</h3>
-            <div id="timer-display" class="timer-display" role="timer" aria-live="off">00:00:00</div>
-            <p id="timer-status" class="tool-status" role="status">Elegí los minutos o la hora de la alarma.</p>
-            <div class="timer-forms" id="timer-forms">
-              <form id="timer-duration-form" class="timer-form">
-                <label for="timer-minutes">Minutos</label>
-                <div class="tool-input-row">
-                  <input id="timer-minutes" type="number" min="1" max="10080" step="1" value="15" required inputmode="numeric">
-                  <button class="btn btn-outline-primary btn-sm" type="submit">Iniciar</button>
-                </div>
-              </form>
-              <form id="timer-alarm-form" class="timer-form">
-                <label for="timer-time">Hora de alarma (local)</label>
-                <div class="tool-input-row">
-                  <input id="timer-time" type="time" required>
-                  <button class="btn btn-outline-primary btn-sm" type="submit">Programar</button>
-                </div>
-              </form>
+            <h3 id="timer-title" class="tool-toggle-title">
+              <button id="timer-toggle" class="tool-toggle" type="button" aria-expanded="false" aria-controls="timer-panel">
+                <span>Temporizador y alarma</span>
+                <span id="timer-toggle-label" class="tool-toggle-label" aria-hidden="true">Mostrar</span>
+              </button>
+            </h3>
+            <p id="timer-summary" class="timer-summary" role="status" hidden></p>
+            <div id="timer-panel" class="tool-panel" hidden>
+              <div id="timer-display" class="timer-display" role="timer" aria-live="off">00:00:00</div>
+              <p id="timer-status" class="tool-status" role="status">Elegí los minutos o la hora de la alarma.</p>
+              <div class="timer-forms" id="timer-forms">
+                <form id="timer-duration-form" class="timer-form">
+                  <label for="timer-minutes">Minutos</label>
+                  <div class="tool-input-row">
+                    <input id="timer-minutes" type="number" min="1" max="10080" step="1" value="15" required inputmode="numeric">
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Iniciar</button>
+                  </div>
+                </form>
+                <form id="timer-alarm-form" class="timer-form">
+                  <label for="timer-time">Hora de alarma (local)</label>
+                  <div class="tool-input-row">
+                    <input id="timer-time" type="time" required>
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Programar</button>
+                  </div>
+                </form>
+              </div>
+              <div class="tool-actions">
+                <button id="timer-cancel" class="btn btn-outline-primary btn-sm" type="button" hidden>Cancelar</button>
+                <button id="timer-stop" class="btn btn-danger btn-sm" type="button" hidden>Detener alarma</button>
+                <button id="timer-enable-sound" class="btn btn-outline-primary btn-sm" type="button" hidden>Activar sonido</button>
+              </div>
+              <p id="timer-sound-status" class="tool-note" role="status"></p>
+              <p class="tool-note">Mantené Horario abierto. Si el dispositivo se suspende o se cierra la app, el aviso sonará al volver cuando el navegador lo permita.</p>
             </div>
-            <div class="tool-actions">
-              <button id="timer-cancel" class="btn btn-outline-primary btn-sm" type="button" hidden>Cancelar</button>
-              <button id="timer-stop" class="btn btn-danger btn-sm" type="button" hidden>Detener alarma</button>
-              <button id="timer-enable-sound" class="btn btn-outline-primary btn-sm" type="button" hidden>Activar sonido</button>
-            </div>
-            <p id="timer-sound-status" class="tool-note" role="status"></p>
-            <p class="tool-note">Mantené Horario abierto. Si el dispositivo se suspende o se cierra la app, el aviso sonará al volver cuando el navegador lo permita.</p>
           </section>
           <section class="tool-card" id="weather-tool" aria-labelledby="weather-title">
-            <div class="tool-heading">
-              <h3 id="weather-title">Pronóstico del tiempo</h3>
-              <button id="weather-locate" class="btn btn-outline-primary btn-sm" type="button">Usar mi ubicación</button>
-            </div>
-            <p id="weather-location" class="tool-status">Mendoza (ubicación de referencia)</p>
-            <p id="weather-status" class="tool-status" role="status">Consultando el pronóstico…</p>
-            <div id="weather-result" hidden>
-              <div class="weather-now">
-                <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
-                <strong id="weather-temp" class="weather-temp"></strong>
-                <div>
-                  <div id="weather-condition" class="fw-bold"></div>
-                  <div id="weather-detail" class="tool-note"></div>
-                </div>
+            <h3 id="weather-title" class="tool-toggle-title">
+              <button id="weather-toggle" class="tool-toggle" type="button" aria-expanded="false" aria-controls="weather-panel">
+                <span>Pronóstico del tiempo</span>
+                <span id="weather-toggle-label" class="tool-toggle-label" aria-hidden="true">Mostrar</span>
+              </button>
+            </h3>
+            <div id="weather-panel" class="tool-panel" hidden>
+              <div class="tool-heading">
+                <button id="weather-locate" class="btn btn-outline-primary btn-sm" type="button">Usar mi ubicación</button>
               </div>
-              <div id="weather-days" class="weather-days" aria-label="Pronóstico de cinco días"></div>
+              <p id="weather-location" class="tool-status">Mendoza (ubicación de referencia)</p>
+              <p id="weather-status" class="tool-status" role="status"></p>
+              <div id="weather-result" hidden>
+                <div class="weather-now">
+                  <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+                  <strong id="weather-temp" class="weather-temp"></strong>
+                  <div>
+                    <div id="weather-condition" class="fw-bold"></div>
+                    <div id="weather-detail" class="tool-note"></div>
+                  </div>
+                </div>
+                <div id="weather-days" class="weather-days" aria-label="Pronóstico de cinco días"></div>
+              </div>
+              <div class="tool-actions">
+                <button id="weather-refresh" class="btn btn-outline-primary btn-sm" type="button">Actualizar</button>
+                <button id="weather-default" class="btn btn-outline-primary btn-sm" type="button" hidden>Volver a Mendoza</button>
+              </div>
+              <p class="tool-note">Al usar tu ubicación, se envían coordenadas aproximadas al proveedor. Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (datos bajo CC BY 4.0, uso no comercial).</p>
             </div>
-            <div class="tool-actions">
-              <button id="weather-refresh" class="btn btn-outline-primary btn-sm" type="button">Actualizar</button>
-              <button id="weather-default" class="btn btn-outline-primary btn-sm" type="button" hidden>Volver a Mendoza</button>
-            </div>
-            <p class="tool-note">Al usar tu ubicación, se envían coordenadas aproximadas al proveedor. Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (datos bajo CC BY 4.0, uso no comercial).</p>
           </section>
         </section>
       </div>
@@ -130,6 +145,6 @@
 
     <script src="./assets/js/horario-utils.js"></script>
     <script src="./script.js"></script>
-    <script src="./assets/js/horario-tools.js?v=47"></script>
+    <script src="./assets/js/horario-tools.js?v=48"></script>
   </body>
 </html>

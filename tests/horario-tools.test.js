@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const {
   durationDeadline, alarmDeadline, remaining, parseTimer, approximateLocation,
-  weatherUrl, weatherCondition, parseWeather, initTimer, initWeather
+  weatherUrl, weatherCondition, parseWeather, bindDisclosure, initTimer, initWeather
 } = require("../assets/js/horario-tools.js");
 
 test("temporizador valida los minutos y calcula un plazo absoluto", () => {
@@ -35,11 +35,11 @@ function fakePage() {
   function element(id) {
     if (!elems.has(id)) elems.set(id, {
       textContent: "", hidden: false, disabled: false, value: "",
-      listeners: {}, children: [], classList: { toggle() {} },
+      listeners: {}, attributes: {}, children: [], classList: { toggle() {} },
       addEventListener(name, fn) { this.listeners[name] = fn; },
       append(...children) { this.children.push(...children); },
       replaceChildren(...children) { this.children = children; },
-      setAttribute() {}
+      setAttribute(name,value) { this.attributes[name] = value; }
     });
     return elems.get(id);
   }
@@ -67,16 +67,28 @@ test("interacción: iniciar, persistir, vencer, sonar y detener", async () => {
   Date.now = () => now;
   try {
     initTimer(page.win, page.doc);
+    assert.equal(page.element("timer-panel").hidden, true);
+    page.element("timer-toggle").listeners.click();
+    assert.equal(page.element("timer-panel").hidden, false);
     page.element("timer-minutes").value = "1";
     page.element("timer-duration-form").listeners.submit({preventDefault(){}});
     await Promise.resolve();
     assert.equal(page.element("timer-display").textContent, "00:01:00");
     assert.equal(parseTimer(page.store.get("horario.timer.v1")).target, now + 60000);
+    page.element("timer-toggle").listeners.click();
+    assert.equal(page.element("timer-panel").hidden, true);
+    assert.equal(page.element("timer-summary").textContent, "Temporizador en curso");
+    assert.equal(page.element("timer-summary").hidden, false);
     now += 62000;
     page.intervals[0].f();
     assert.equal(page.element("timer-status").textContent, "¡Tiempo cumplido!");
     assert.equal(page.element("timer-stop").hidden, false);
     assert.equal(beeps, 3);
+    assert.equal(page.element("timer-panel").hidden, true);
+    assert.equal(page.element("timer-summary").textContent, "¡Tiempo cumplido!");
+    assert.equal(page.element("timer-summary").hidden, false);
+    page.element("timer-toggle").listeners.click();
+    assert.equal(page.element("timer-summary").hidden, true);
     page.element("timer-stop").listeners.click();
     assert.equal(page.element("timer-stop").hidden, true);
     assert.equal(page.store.size, 0);
@@ -129,9 +141,18 @@ test("pronóstico funciona sin solicitar ubicación hasta que se pulse el botón
   page.win.navigator.geolocation = {getCurrentPosition(success){geolocationRequests++;success({coords:{latitude:-33.112345,longitude:-68.23456}});}};
   initWeather(page.win,page.doc);
   await new Promise(setImmediate);
+  assert.equal(page.element("weather-panel").hidden, true);
+  assert.equal(requests.length,0);
+  page.element("weather-toggle").listeners.click();
+  await new Promise(setImmediate);
   assert.equal(geolocationRequests,0);
   assert.match(requests[0], /latitude=-32.89/);
   assert.equal(page.element("weather-temp").textContent, "28°");
+  page.element("weather-toggle").listeners.click();
+  page.intervals[0].f();
+  assert.equal(requests.length,1);
+  page.element("weather-toggle").listeners.click();
+  assert.equal(requests.length,1);
   page.element("weather-locate").listeners.click();
   await new Promise(setImmediate);
   assert.equal(geolocationRequests,1);
@@ -155,4 +176,34 @@ test("Herramientas aparece debajo del calendario y se guarda el script PWA versi
   assert.ok(html.indexOf('id="tools-title"') < html.indexOf('col-custom-right'));
   const path = html.match(/src="(\.\/assets\/js\/horario-tools\.js\?v=\d+)"/)?.[1];
   assert.ok(path && sw.includes(JSON.stringify(path)));
+});
+
+
+test("los paneles se abren y cierran de manera independiente", () => {
+  const page = fakePage();
+  bindDisclosure(page.doc, "timer");
+  bindDisclosure(page.doc, "weather");
+  for (const id of ["timer","weather"]) {
+    assert.equal(page.element(id+"-panel").hidden,true);
+    assert.equal(page.element(id+"-toggle").attributes["aria-expanded"],"false");
+    assert.equal(page.element(id+"-toggle-label").textContent,"Mostrar");
+  }
+  page.element("timer-toggle").listeners.click();
+  assert.equal(page.element("timer-panel").hidden,false);
+  assert.equal(page.element("weather-panel").hidden,true);
+  assert.equal(page.element("timer-toggle").attributes["aria-expanded"],"true");
+  assert.equal(page.element("timer-toggle-label").textContent,"Ocultar");
+  page.element("weather-toggle").listeners.click();
+  assert.equal(page.element("timer-panel").hidden,false);
+  assert.equal(page.element("weather-panel").hidden,false);
+  page.element("timer-toggle").listeners.click();
+  assert.equal(page.element("timer-panel").hidden,true);
+  assert.equal(page.element("weather-panel").hidden,false);
+  page.element("weather-toggle").listeners.click();
+  assert.equal(page.element("weather-panel").hidden,true);
+  const html = fs.readFileSync(require.resolve("../index.html"),"utf8");
+  for (const id of ["timer","weather"]) {
+    assert.match(html,new RegExp('id="'+id+'-panel"[^>]*hidden'));
+    assert.match(html,new RegExp('id="'+id+'-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="'+id+'-panel"'));
+  }
 });

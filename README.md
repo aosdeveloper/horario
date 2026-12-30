@@ -9,7 +9,7 @@ Aplicación web instalable que reúne un reloj en tiempo real y un calendario de
 - Muestra el amanecer y el atardecer de Mendoza.
 - Permite navegar por meses y consultar los feriados argentinos, con una leyenda por tipo.
 - Indica cuántos días faltan para el próximo feriado.
-- Incluye una sección Herramientas debajo del calendario: temporizador por minutos o alarma a una hora local, con aviso sonoro y visual; pronóstico actual y de cinco días.
+- Incluye una sección Herramientas debajo del calendario: temporizador por minutos o alarma a una hora local, con aviso sonoro y visual; pronóstico actual y de cinco días. Ambas herramientas se muestran plegadas al abrir la aplicación y se expanden o cierran por separado. El temporizador sigue funcionando cuando se pliega su panel.
 - Incluye tema claro y oscuro; recuerda la preferencia en el navegador.
 - Puede instalarse como aplicación (PWA) en navegadores compatibles y conserva sus archivos principales para abrirse sin conexión.
 

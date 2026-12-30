@@ -219,3 +219,16 @@
         .timer-forms{grid-template-columns:1fr}
         .weather-days{grid-template-columns:repeat(auto-fit,minmax(4.4rem,1fr))}
       }
+
+      /* Cada herramienta se despliega de manera independiente. */
+      .tool-card .tool-toggle-title{margin:0}
+      .tool-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.05rem 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+      .tool-toggle-label{display:inline-flex;align-items:center;gap:.4rem;flex:none;color:#2563a6;font-size:.8rem;font-weight:700}
+      .tool-toggle-label::after{content:"";width:.45rem;height:.45rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-bottom:.15rem}
+      .tool-toggle[aria-expanded="true"] .tool-toggle-label::after{transform:rotate(225deg);margin-top:.2rem;margin-bottom:0}
+      .tool-panel{margin-top:.7rem;padding-top:.65rem;border-top:1px solid #e2e8f0}
+      .timer-summary{margin:.45rem 0 0;font-size:.8rem;font-weight:700;color:#2563a6}
+      #timer-tool.is-ringing .timer-summary{color:#b91c1c}
+      body.dark-mode .tool-toggle-label,body.dark-mode .timer-summary{color:#93c5fd}
+      body.dark-mode .tool-panel{border-color:#334155}
+      body.dark-mode #timer-tool.is-ringing .timer-summary{color:#fca5a5}

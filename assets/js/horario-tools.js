@@ -91,11 +91,30 @@
     };
   }
 
+  // Each disclosure is independent; closing one never resets its tool.
+  function bindDisclosure(doc, id, onChange = () => {}) {
+    const button = doc.getElementById(id + "-toggle");
+    const panel = doc.getElementById(id + "-panel");
+    const label = doc.getElementById(id + "-toggle-label");
+    if (!button || !panel || !label) return;
+    function setExpanded(expanded) {
+      panel.hidden = !expanded;
+      button.setAttribute("aria-expanded", String(expanded));
+      label.textContent = expanded ? "Ocultar" : "Mostrar";
+      onChange(expanded);
+    }
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    label.textContent = "Mostrar";
+    button.addEventListener("click", () => setExpanded(panel.hidden));
+  }
+
   function initTimer(win, doc) {
     const el = id => doc.getElementById(id);
     const card = el("timer-tool");
     if (!card) return;
     const display = el("timer-display"), status = el("timer-status"), soundStatus = el("timer-sound-status");
+    const panel = el("timer-panel"), summary = el("timer-summary");
     const forms = el("timer-forms"), cancel = el("timer-cancel"), stop = el("timer-stop"), enable = el("timer-enable-sound");
     let state = null;
     try { state = parseTimer(win.localStorage.getItem(TIMER_KEY)); } catch (_) {}
@@ -151,6 +170,10 @@
         : ringing ? "¡Tiempo cumplido!" : (state.mode === "alarm" ? "Alarma: " : "Finaliza: ") +
           new Date(state.target).toLocaleString("es-AR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
       if (status.textContent !== message) status.textContent = message;
+      const summaryMessage = !state ? "" : ringing ? "¡Tiempo cumplido!" :
+        state.mode === "alarm" ? "Alarma programada" : "Temporizador en curso";
+      summary.hidden = !summaryMessage || !panel.hidden;
+      if (summary.textContent !== summaryMessage) summary.textContent = summaryMessage;
       if (ringing) {
         if (ringingAt === null) { ringingAt = now; nextBeep = 0; }
         if (now - ringingAt < 60000 && now >= nextBeep && audio?.state === "running") {
@@ -184,6 +207,7 @@
     });
     doc.addEventListener("visibilitychange", render);
     win.addEventListener("focus", render);
+    bindDisclosure(doc, "timer", render);
     win.setInterval(render, 250);
     render();
   }
@@ -193,7 +217,8 @@
     if (!el("weather-tool")) return;
     const locate = el("weather-locate"), refresh = el("weather-refresh"), reset = el("weather-default");
     const status = el("weather-status"), label = el("weather-location"), results = el("weather-result");
-    let coords = MENDOZA, custom = false, version = 0, locating = false, lastSuccess = 0;
+    const panel = el("weather-panel");
+    let coords = MENDOZA, custom = false, version = 0, locating = false, lastSuccess = 0, firstOpen = true;
 
     function render(data) {
       const c = data.current;
@@ -288,19 +313,28 @@
       try { win.localStorage.removeItem("horario.weather.useLocation"); } catch (_) {}
       setLocation(MENDOZA, false);
     });
-    win.setInterval(() => { if (!doc.hidden && Date.now() - lastSuccess >= 30 * 60000 && !refresh.disabled) load(); }, 30 * 60000);
-    load();
-    // Remember only the preference, not coordinates; do not prompt on startup.
-    try {
-      if (win.localStorage.getItem("horario.weather.useLocation") === "true" && win.navigator.permissions) {
-        win.navigator.permissions.query({ name: "geolocation" }).then(permission => {
-          if (permission.state === "granted") locateCurrent();
-        }).catch(() => {});
-      }
-    } catch (_) {}
+    // Fetch only when the forecast is requested, and pause periodic refreshes while hidden.
+    const refreshIfStale = () => {
+      if (!panel.hidden && !doc.hidden && Date.now() - lastSuccess >= 30 * 60000 && !refresh.disabled) load();
+    };
+    bindDisclosure(doc, "weather", expanded => {
+      if (!expanded) return;
+      refreshIfStale();
+      if (!firstOpen) return;
+      firstOpen = false;
+      // Remember only the preference, not coordinates; do not prompt on startup.
+      try {
+        if (win.localStorage.getItem("horario.weather.useLocation") === "true" && win.navigator.permissions) {
+          win.navigator.permissions.query({ name: "geolocation" }).then(permission => {
+            if (permission.state === "granted" && !panel.hidden) locateCurrent();
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    });
+    win.setInterval(refreshIfStale, 30 * 60000);
   }
 
   function init(win, doc) { initTimer(win, doc); initWeather(win, doc); }
   return { durationDeadline, alarmDeadline, remaining, parseTimer, approximateLocation,
-    weatherUrl, weatherCondition, parseWeather, initTimer, initWeather, init };
+    weatherUrl, weatherCondition, parseWeather, bindDisclosure, initTimer, initWeather, init };
 });
