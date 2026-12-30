@@ -207,3 +207,112 @@ test("los paneles se abren y cierran de manera independiente", () => {
     assert.match(html,new RegExp('id="'+id+'-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="'+id+'-panel"'));
   }
 });
+
+function mockAudio(page, { hangOnResume = false } = {}) {
+  const contexts = [], scheduled = new Map();
+  let beeps = 0, counter = 0;
+  page.win.setTimeout = (fn, ms) => { const id = ++counter; scheduled.set(id, {fn,ms}); return id; };
+  page.win.clearTimeout = id => scheduled.delete(id);
+  page.win.AudioContext = class {
+    constructor() { this.state="running"; this.currentTime=0; this.resumes=0; contexts.push(this); }
+    resume() {
+      this.resumes++;
+      if (hangOnResume && this.state === "interrupted") return new Promise(()=>{});
+      this.state="running";
+      return Promise.resolve();
+    }
+    close() { this.state="closed"; return Promise.resolve(); }
+    createOscillator() {return {frequency:{},connect:()=>({connect(){}}),start(){beeps++;},stop(){}};}
+    createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}}};}
+  };
+  return {
+    contexts,
+    get beeps(){return beeps;},
+    fire(ms) {
+      for (const [id,timer] of [...scheduled]) {
+        if (timer.ms===ms && scheduled.has(id)) {scheduled.delete(id);timer.fn();}
+      }
+    }
+  };
+}
+
+test("recupera automáticamente un audio interrumpido al volver y avisa aunque el plazo haya vencido hace más de un minuto", async () => {
+  const page = fakePage(), audio = mockAudio(page);
+  let now = new Date(2026,11,30,13).getTime();
+  const originalNow = Date.now;
+  Date.now = () => now;
+  try {
+    initTimer(page.win,page.doc);
+    page.element("timer-minutes").value = "1";
+    page.element("timer-duration-form").listeners.submit({preventDefault(){}});
+    await Promise.resolve();
+    assert.equal(page.element("timer-enable-sound").hidden,true);
+    const context=audio.contexts[0];
+    page.doc.hidden=true;
+    context.state="interrupted";
+    page.events.get("visibilitychange")();
+    now += 180000;
+    page.intervals[0].f();
+    assert.equal(audio.beeps,0);
+    assert.equal(page.element("timer-status").textContent,"¡Tiempo cumplido!");
+    page.doc.hidden=false;
+    page.events.get("visibilitychange")();
+    await Promise.resolve();
+    assert.equal(context.resumes,2);
+    context.currentTime += .3;
+    audio.fire(250);
+    assert.equal(page.element("timer-enable-sound").hidden,true);
+    assert.equal(page.element("timer-status").textContent,"¡Tiempo cumplido!");
+    assert.equal(audio.beeps,3);
+    assert.equal(page.element("timer-panel").hidden,true);
+    page.element("timer-stop").listeners.click();
+    assert.equal(page.store.size,0);
+  } finally { Date.now=originalNow; }
+});
+
+test("si iOS bloquea la reanudación, un toque normal recupera un contexto nuevo", async () => {
+  const page=fakePage(),audio=mockAudio(page,{hangOnResume:true});
+  initTimer(page.win,page.doc);
+  page.element("timer-minutes").value="3";
+  page.element("timer-duration-form").listeners.submit({preventDefault(){}});
+  await Promise.resolve();
+  page.doc.hidden=true;
+  audio.contexts[0].state="interrupted";
+  page.events.get("visibilitychange")();
+  page.doc.hidden=false;
+  page.events.get("visibilitychange")();
+  audio.fire(1600);
+  assert.equal(page.element("timer-enable-sound").hidden,false);
+  assert.match(page.element("timer-sound-status").textContent,/interrumpió/);
+  page.events.get("pointerdown")({target:{closest:()=>null}});
+  await Promise.resolve();
+  assert.equal(audio.contexts.length,2);
+  audio.contexts[1].currentTime += .3;
+  audio.fire(250);
+  assert.equal(page.element("timer-enable-sound").hidden,true);
+  assert.equal(page.element("timer-sound-status").textContent,"");
+  page.element("timer-cancel").listeners.click();
+});
+
+test("un audio que aparenta estar activo pero tiene el reloj congelado pide reactivación", async () => {
+  const page=fakePage(),audio=mockAudio(page);
+  initTimer(page.win,page.doc);
+  page.element("timer-minutes").value="2";
+  page.element("timer-duration-form").listeners.submit({preventDefault(){}});
+  await Promise.resolve();
+  page.doc.hidden=true;
+  page.events.get("visibilitychange")();
+  page.doc.hidden=false;
+  page.events.get("visibilitychange")();
+  await Promise.resolve();
+  // Simular el caso WebKit: estado running, currentTime congelado.
+  audio.fire(250);
+  assert.equal(page.element("timer-enable-sound").hidden,false);
+  page.element("timer-enable-sound").listeners.click();
+  await Promise.resolve();
+  audio.contexts.at(-1).currentTime += .3;
+  audio.fire(250);
+  assert.equal(audio.contexts.length,2);
+  assert.equal(page.element("timer-enable-sound").hidden,true);
+  page.element("timer-cancel").listeners.click();
+});

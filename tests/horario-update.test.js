@@ -4,6 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const { init, shouldDeferReload, updateUrl, mayAutoReload } = require("../assets/js/horario-update.js");
 const URL_BASE = "https://example.github.io/horario/";
+const {version: CURRENT} = require("../version.json");
 
 function page(remote, target = null, href = URL_BASE) {
   const elements = new Map(), listeners = {}, intervals = new Map(), replacements = [], requests = [], registrations = [];
@@ -13,7 +14,7 @@ function page(remote, target = null, href = URL_BASE) {
   };
   const values = new Map();
   if (target) values.set("horario.timer.v1",JSON.stringify({target,mode:"duration"}));
-  const doc = {hidden:false, querySelector:()=>({content:"49"}),getElementById:element,addEventListener(n,fn){listeners[n]=fn;}};
+  const doc = {hidden:false, querySelector:()=>({content:String(CURRENT)}),getElementById:element,addEventListener(n,fn){listeners[n]=fn;}};
   const win = {
     location:{href,replace(url){replacements.push(url);}},
     fetch:async(url,opts)=>{requests.push({url,opts});return {ok:true,json:async()=>({version:remote})};},
@@ -26,19 +27,19 @@ function page(remote, target = null, href = URL_BASE) {
 const flush = () => new Promise(setImmediate);
 
 test("una instalación consulta versión remota sin caché y se actualiza si está inactiva", async () => {
-  const p = page(50);
+  const p = page(CURRENT+1);
   init(p.win,p.doc);
   await flush();
   assert.equal(p.requests[0].opts.cache,"no-store");
   assert.ok(p.requests[0].url.includes("/horario/version.json?t="));
   assert.deepEqual(p.registrations,[{url:"./sw.js",opts:{updateViaCache:"none"}}]);
   assert.equal(p.replacements.length,1);
-  assert.equal(new URL(p.replacements[0]).searchParams.get("v"),"50");
+  assert.equal(new URL(p.replacements[0]).searchParams.get("v"),String(CURRENT+1));
   assert.equal(new URL(p.replacements[0]).pathname,"/horario/");
 });
 
 test("no reinicia automáticamente cuando hay un temporizador programado o esperando detenerlo", async () => {
-  const p = page(50,Date.now()-10000);
+  const p = page(CURRENT+1,Date.now()-10000);
   init(p.win,p.doc);
   await flush();
   assert.equal(p.replacements.length,0);
@@ -55,21 +56,21 @@ test("no reinicia automáticamente cuando hay un temporizador programado o esper
 });
 
 test("no recarga una versión ya actualizada, el control permite comprobarla", async () => {
-  const p = page(49);
+  const p = page(CURRENT);
   init(p.win,p.doc);
   await flush();
   p.element("refreshAppBtn").listeners.click();
   await flush();
   assert.equal(p.replacements.length,0);
-  assert.match(p.element("app-update-status").textContent,/v49/);
+  assert.match(p.element("app-update-status").textContent,new RegExp("v"+CURRENT));
 });
 
 test("la recarga evita un bucle si todavía llega HTML antiguo", async () => {
-  const href = updateUrl(URL_BASE+"?other=1",50,Date.now());
+  const href = updateUrl(URL_BASE+"?other=1",CURRENT+1,Date.now());
   assert.equal(new URL(href).searchParams.get("other"),"1");
-  assert.equal(mayAutoReload(href,50),false);
-  assert.equal(mayAutoReload(href,51),true);
-  const p = page(50,null,href);
+  assert.equal(mayAutoReload(href,CURRENT+1),false);
+  assert.equal(mayAutoReload(href,CURRENT+2),true);
+  const p = page(CURRENT+1,null,href);
   init(p.win,p.doc);
   await flush();
   assert.equal(p.replacements.length,0);
@@ -99,7 +100,7 @@ test("el service worker actualiza los recursos, conserva cachés ajenas y navega
   const cache={async addAll(items){added.push(...items);},async match(key){return key==="./index.html"?cachedIndex:null;},async put(){}};
   const ctx={
     self:{location:{origin:"https://example.github.io"},addEventListener:(n,f)=>handlers[n]=f,async skipWaiting(){skipped=true;},clients:{async claim(){claimed=true;}}},
-    caches:{async open(){return cache;},async keys(){return ["other-app","horario-pwa-v48","horario-pwa-v49"];},async delete(k){deleted.push(k);}},
+    caches:{async open(){return cache;},async keys(){return ["other-app","horario-pwa-v"+(CURRENT-1),"horario-pwa-v"+CURRENT];},async delete(k){deleted.push(k);}},
     Request:class {constructor(path,options){this.path=path;this.options=options;}},
     Response:{error:()=>({error:true})},
     URL,
@@ -114,7 +115,7 @@ test("el service worker actualiza los recursos, conserva cachés ajenas y navega
   handlers.activate({waitUntil(p){task=p;}});
   await task;
   assert.ok(claimed);
-  assert.deepEqual(deleted,["horario-pwa-v48"]);
+  assert.deepEqual(deleted,["horario-pwa-v"+(CURRENT-1)]);
   const request={method:"GET",url:URL_BASE,mode:"navigate"};
   handlers.fetch({request,respondWith(p){task=p;}});
   assert.equal((await task).ok,true);

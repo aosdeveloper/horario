@@ -3,13 +3,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#198754" />
-    <meta name="horario-version" content="49" />
+    <meta name="horario-version" content="50" />
     <title>Hora actual + Calendario</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="./styles.css?v=49" />
+    <link rel="stylesheet" href="./styles.css?v=50" />
   </head>
   <body class="light-mode">
     <!-- RELOJ -->
@@ -35,7 +35,7 @@
       </div>
 
       <div class="time-container display-1 fw-bold">Cargando...</div>
-      <div class="details"><small>Diferencia con el servidor NTP: <span id="diff">-</span> segundos · <span id="app-version">v49</span></small><span id="app-update-status" class="app-update-status" role="status"></span></div>
+      <div class="details"><small>Diferencia con el servidor NTP: <span id="diff">-</span> segundos · <span id="app-version">v50</span></small><span id="app-update-status" class="app-update-status" role="status"></span></div>
     </div>
     <hr class="calendar-divider">
     <!-- LAYOUT DE DOS COLUMNAS -->
@@ -89,7 +89,7 @@
                 <button id="timer-enable-sound" class="btn btn-outline-primary btn-sm" type="button" hidden>Activar sonido</button>
               </div>
               <p id="timer-sound-status" class="tool-note" role="status"></p>
-              <p class="tool-note">Mantené Horario abierto. Si el dispositivo se suspende o se cierra la app, el aviso sonará al volver cuando el navegador lo permita.</p>
+              <p class="tool-note">Mantené Horario abierto para que suene. En iPhone, iOS puede suspender el sonido en segundo plano. Al volver, Horario intenta recuperarlo; para avisos con la app cerrada, usá el Reloj del iPhone.</p>
             </div>
           </section>
           <section class="tool-card is-collapsed" id="weather-tool" aria-labelledby="weather-title">
@@ -147,9 +147,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="./assets/js/horario-utils.js?v=49"></script>
-    <script src="./script.js?v=49"></script>
-    <script src="./assets/js/horario-tools.js?v=49"></script>
-    <script src="./assets/js/horario-update.js?v=49"></script>
+    <script src="./assets/js/horario-utils.js?v=50"></script>
+    <script src="./script.js?v=50"></script>
+    <script src="./assets/js/horario-tools.js?v=50"></script>
+    <script src="./assets/js/horario-update.js?v=50"></script>
   </body>
 </html>

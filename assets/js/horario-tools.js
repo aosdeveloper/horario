@@ -128,6 +128,9 @@
     let state = null;
     try { state = parseTimer(win.localStorage.getItem(TIMER_KEY)); } catch (_) {}
     let audio = null, nextBeep = 0, ringingAt = null;
+    let audioReady = false, recovering = false, recoveryFailed = false, wasBackgrounded = false;
+    let recoveryId = 0;
+    const recoveryTimers = new Set(), oscillators = new Set();
 
     function save(value) {
       state = value;
@@ -136,22 +139,87 @@
         else win.localStorage.removeItem(TIMER_KEY);
       } catch (_) { /* The timer remains usable without storage. */ }
     }
-    async function unlockSound() {
+    function stopBeeps() {
+      for (const oscillator of oscillators) {
+        try { oscillator.stop(); } catch (_) {}
+      }
+      oscillators.clear();
+    }
+    function cancelRecovery() {
+      recoveryId++;
+      for (const timer of recoveryTimers) win.clearTimeout(timer);
+      recoveryTimers.clear();
+      recovering = false;
+    }
+    function recoveryTimeout(callback, delay) {
+      const id = win.setTimeout(() => { recoveryTimers.delete(id); callback(); }, delay);
+      recoveryTimers.add(id);
+    }
+
+    // WebKit may suspend/interrupt a previously authorized AudioContext, or leave
+    // it reporting "running" while its clock is frozen. Retry on foreground;
+    // if autoplay rules still prevent it, the next deliberate tap can recreate it.
+    function recoverSound({ gesture = false, probe = false } = {}) {
+      if (!state || doc.hidden) return;
+      if (recovering) {
+        if (!gesture) return;
+        cancelRecovery();
+        recoveryFailed = true;
+      }
+      if (!gesture && !audio) { render(); return; }
+      const token = ++recoveryId;
+      recovering = true;
+      audioReady = false;
+      const finish = (ok) => {
+        if (token !== recoveryId) return;
+        cancelRecovery();
+        audioReady = ok;
+        recoveryFailed = !ok;
+        soundStatus.textContent = ok ? "" :
+          "El navegador interrumpió el sonido. Tocá Reactivar sonido o cualquier control para recuperarlo.";
+        if (ok) { ringingAt = null; nextBeep = 0; }
+        render();
+      };
       try {
         const Audio = win.AudioContext || win.webkitAudioContext;
         if (!Audio) throw new Error("Audio no disponible");
-        audio ||= new Audio();
-        await audio.resume();
-        if (audio.state !== "running") throw new Error("Audio suspendido");
-        soundStatus.textContent = "";
-      } catch (_) {
-        soundStatus.textContent = "No se pudo activar el sonido. El aviso visual seguirá disponible.";
-      }
-      render();
+        if (gesture && audio && (recoveryFailed || audio.state === "closed" || audio.state === "interrupted")) {
+          const old = audio;
+          stopBeeps();
+          audio = null;
+          try { old.close?.().catch(() => {}); } catch (_) {}
+        }
+        if (!audio) {
+          audio = new Audio();
+          const context = audio;
+          context.addEventListener?.("statechange", () => {
+            if (context !== audio || !state || recovering) return;
+            if (context.state !== "running") {
+              audioReady = false;
+              stopBeeps();
+              render();
+            } else if (!audioReady && !doc.hidden) {
+              recoverSound({ probe: true });
+            }
+          });
+        }
+        const context = audio;
+        recoveryTimeout(() => finish(false), 1600);
+        Promise.resolve(context.resume()).then(() => {
+          if (token !== recoveryId) return;
+          if (context.state !== "running") { finish(false); return; }
+          if (!probe) { finish(true); return; }
+          const before = context.currentTime;
+          recoveryTimeout(() => finish(context.state === "running" && context.currentTime > before + .001), 250);
+        }, () => finish(false));
+        render();
+      } catch (_) { finish(false); }
     }
+
     function beep() {
-      if (!audio || audio.state !== "running") return;
-      // Short, non-musical alert tones with a gentle volume envelope.
+      if (!audioReady || !audio || audio.state !== "running") return;
+      // Bound scheduled nodes so a suspended audio clock cannot accumulate a burst.
+      stopBeeps();
       try {
         for (let i = 0; i < 3; i++) {
           const t = audio.currentTime + i * .27;
@@ -162,10 +230,16 @@
           gain.gain.exponentialRampToValueAtTime(.14, t + .025);
           gain.gain.exponentialRampToValueAtTime(.001, t + .19);
           oscillator.connect(gain).connect(audio.destination);
+          oscillators.add(oscillator);
+          oscillator.onended = () => oscillators.delete(oscillator);
           oscillator.start(t);
           oscillator.stop(t + .2);
         }
-      } catch (_) { soundStatus.textContent = "No se pudo reproducir el sonido."; }
+      } catch (_) {
+        audioReady = false;
+        recoveryFailed = true;
+        soundStatus.textContent = "No se pudo reproducir el sonido. Tocá Reactivar sonido.";
+      }
     }
     function render() {
       const now = Date.now(), ringing = !!state && now >= state.target;
@@ -173,7 +247,9 @@
       forms.hidden = !!state;
       cancel.hidden = !state || ringing;
       stop.hidden = !ringing;
-      enable.hidden = !state || !!(audio && audio.state === "running");
+      if (audio?.state !== "running") audioReady = false;
+      enable.hidden = !state || recovering || audioReady;
+      enable.textContent = "Reactivar sonido";
       display.textContent = state ? remaining(state.target, now) : "00:00:00";
       const message = !state ? "Elegí los minutos o la hora de la alarma."
         : ringing ? "¡Tiempo cumplido!" : (state.mode === "alarm" ? "Alarma: " : "Finaliza: ") +
@@ -183,12 +259,14 @@
         state.mode === "alarm" ? "Alarma programada" : "Temporizador en curso";
       summary.hidden = !summaryMessage || !panel.hidden;
       if (summary.textContent !== summaryMessage) summary.textContent = summaryMessage;
-      if (ringing) {
+      if (ringing && audioReady && audio?.state === "running") {
+        // Count the audible alert window from successful recovery, not from the
+        // elapsed deadline (which may have passed while the app was suspended).
         if (ringingAt === null) { ringingAt = now; nextBeep = 0; }
-        if (now - ringingAt < 60000 && now >= nextBeep && audio?.state === "running") {
+        if (now - ringingAt < 60000 && now >= nextBeep) {
           beep(); nextBeep = now + 1500;
         }
-      } else {
+      } else if (!ringing || !audioReady) {
         ringingAt = null;
         nextBeep = 0;
       }
@@ -197,7 +275,7 @@
       if (!target || state) return;
       save({ target, mode });
       render();
-      unlockSound();
+      recoverSound({ gesture: true });
     }
     el("timer-duration-form").addEventListener("submit", event => {
       event.preventDefault();
@@ -207,15 +285,60 @@
       event.preventDefault();
       start(alarmDeadline(el("timer-time").value), "alarm");
     });
-    const clear = () => { save(null); soundStatus.textContent = ""; render(); };
+    const clear = () => {
+      save(null);
+      cancelRecovery();
+      stopBeeps();
+      soundStatus.textContent = "";
+      render();
+    };
     cancel.addEventListener("click", clear);
     stop.addEventListener("click", clear);
-    enable.addEventListener("click", () => { ringingAt = null; unlockSound(); });
-    win.addEventListener("storage", event => {
-      if (event.key === TIMER_KEY) { state = parseTimer(event.newValue); render(); }
+    enable.addEventListener("click", () => {
+      ringingAt = null;
+      recoverSound({ gesture: true, probe: true });
     });
-    doc.addEventListener("visibilitychange", render);
-    win.addEventListener("focus", render);
+    win.addEventListener("storage", event => {
+      if (event.key === TIMER_KEY) {
+        state = parseTimer(event.newValue);
+        if (!state) { cancelRecovery(); stopBeeps(); }
+        render();
+      }
+    });
+    function onBackground() {
+      wasBackgrounded = true;
+      // Do not stop a context that still works in desktop browsers.
+      if (recovering) { cancelRecovery(); audioReady = false; }
+      render();
+    }
+    function onForeground() {
+      if (doc.hidden) return;
+      const returned = wasBackgrounded;
+      wasBackgrounded = false;
+      if (state && returned) {
+        stopBeeps();
+        ringingAt = null;
+        nextBeep = 0;
+      }
+      if (state && audio && (returned || !audioReady || audio.state !== "running")) {
+        recoverSound({ probe: true });
+      } else if (state && !audio) {
+        soundStatus.textContent = "La app conservó la alarma. Tocá un control para reactivar el sonido.";
+      }
+      render();
+    }
+    function onGesture(event) {
+      if (!state || doc.hidden || (audioReady && audio?.state === "running")) return;
+      if (event.target?.closest?.("#timer-cancel,#timer-stop,#timer-enable-sound")) return;
+      recoverSound({ gesture: true, probe: true });
+    }
+    doc.addEventListener("visibilitychange", () => doc.hidden ? onBackground() : onForeground());
+    win.addEventListener("pagehide", onBackground);
+    win.addEventListener("pageshow", onForeground);
+    win.addEventListener("focus", onForeground);
+    doc.addEventListener("pointerdown", onGesture);
+    doc.addEventListener("keydown", onGesture);
+    if (state && !audio) soundStatus.textContent = "La app conservó la alarma. Tocá un control para reactivar el sonido.";
     bindDisclosure(doc, "timer", render);
     win.setInterval(render, 250);
     render();
