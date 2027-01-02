@@ -180,7 +180,7 @@
         const date=button.dataset.holidayDate;
         const [year,month,day]=date.split('-').map(Number);
         const label=new Date(year,month-1,day).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-        selectedHoliday.textContent=`${label}: ${displayedHolidays[date]}`;
+        selectedHoliday.textContent=`${label}: ${displayedHolidays[date]}${date < getLocalDateKey() ? " (Ya pasó)" : date === getLocalDateKey() ? " (Hoy)" : ""}`;
         selectedHoliday.hidden=false;
       });
 
@@ -190,10 +190,13 @@
 
       async function renderCalendarInternal(version){
         const today=new Date();
+        const todayKey=getLocalDateKey(today);
         const first=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);
         const y=first.getFullYear(),m=first.getMonth();
         const monthName=`${months[m]} ${y}`;
         calTitle.textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1);
+        const fullMonth=first.toLocaleDateString('es-AR',{month:'long'});
+        document.getElementById('holiday-list-title').textContent=`Feriados del mes · ${fullMonth.charAt(0).toUpperCase()+fullMonth.slice(1)} ${y}`;
 
         holidayStatus.textContent='Consultando feriados…';
         retryHolidays.hidden=true;
@@ -228,9 +231,16 @@
           const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
           const name=holidayMap[dateStr];
           let cls=[],type="";
-          if(name){type=classify(name);cls.push('holiday-'+type);listMonth.push({day:d,name,type,weekday:new Date(y,m,d).toLocaleDateString('es-AR',{weekday:'long'})});}
-          if (dateStr === getLocalDateKey(today)) cls.push('today');
-          html+=name?`<td class='${cls.join(' ')}'><button type='button' class='holiday-day-button' data-holiday-date='${dateStr}' aria-label='Ver feriado del ${d} de ${months[m]}'><span>${d}</span></button></td>`:`<td class='${cls.join(' ')}'><span>${d}</span></td>`;
+          const past=dateStr < todayKey, isToday=dateStr === todayKey;
+          if(name){
+            type=classify(name);
+            cls.push('holiday-'+type);
+            if(past) cls.push('holiday-past');
+            listMonth.push({day:d,name,type,past,isToday,weekday:new Date(y,m,d).toLocaleDateString('es-AR',{weekday:'long'})});
+          }
+          if(isToday) cls.push('today');
+          const status=past?' (Ya pasó)':isToday?' (Hoy)':'';
+          html+=name?`<td class='${cls.join(' ')}'><button type='button' class='holiday-day-button' data-holiday-date='${dateStr}' aria-label='Ver feriado del ${d} de ${months[m]}${status}'><span>${d}</span></button></td>`:`<td class='${cls.join(' ')}'><span>${d}</span></td>`;
           if((firstWeekday+d)%7===0 && d!==daysInMonth) html+='</tr><tr>';
         }
 
@@ -247,7 +257,12 @@
 
       function renderHolidayList(list, failed=false){
         const ul=document.getElementById('holidayList');
-        ul.innerHTML=list.length?list.map(it=>`<li class='holiday-list-item'><span class='holiday-list-day bullet-${it.type}' aria-label='Día ${it.day}'>${it.day}</span><span class='holiday-list-name'><span class='holiday-list-weekday'>${it.weekday}</span>${it.name}</span></li>`).join(''):`<li class="holiday-list-empty">${failed?'No se pudo cargar el listado.':'Sin feriados este mes'}</li>`;
+        ul.innerHTML=list.length?list.map(it=>{
+          const state=it.past?' is-past':it.isToday?' is-today':'';
+          const icon=it.past?'past':it.type;
+          const badge=it.past?"<span class='holiday-state'>Ya pasó</span>":it.isToday?"<span class='holiday-state'>Hoy</span>":"";
+          return `<li class='holiday-list-item${state}'><span class='holiday-list-day bullet-${icon}' aria-label='Día ${it.day}'>${it.day}</span><span class='holiday-list-name'><span class='holiday-list-weekday'>${it.weekday}</span>${it.name}</span>${badge}</li>`;
+        }).join(''):`<li class="holiday-list-empty">${failed?'No se pudo cargar el listado.':'Sin feriados este mes'}</li>`;
       }
 
       async function updateNextHolidayInfo(){

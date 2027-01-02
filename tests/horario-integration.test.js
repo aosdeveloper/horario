@@ -104,3 +104,54 @@ test("la interfaz visual no depende de recursos externos para funcionar sin cone
   assert.match(css, /body\.dark-mode\s*\{/);
   assert.match(css, /\[hidden\],\s*\.d-none\s*\{\s*display:\s*none/);
 });
+
+test("los feriados pasados se distinguen de hoy y los futuros; el título sigue al mes", async () => {
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id,{textContent:"",innerHTML:"",style:{},clientWidth:500,addEventListener(){},setAttribute(){}});
+    return elements.get(id);
+  };
+  let now = new Date(2027,0,2,12).getTime();
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now(){return now;}
+  }
+  const holidays = [
+    {date:"2026-12-25",localName:"Navidad"},
+    {date:"2027-01-01",localName:"Año Nuevo"},
+    {date:"2027-01-02",localName:"Feriado ficticio de hoy"},
+    {date:"2027-01-03",localName:"Feriado ficticio futuro"},
+    {date:"2027-02-08",localName:"Carnaval"}
+  ];
+  const ctx=vm.createContext({
+    document:{getElementById:element,querySelector:element,createElement:()=>({getContext:()=>({measureText:()=>({width:100})})})},
+    window:{HorarioUtils:utils,addEventListener(){}},navigator:{},
+    localStorage:{getItem:()=>null,setItem(){}},getComputedStyle:()=>({fontWeight:"700",fontFamily:"Arial"}),
+    setTimeout(){},setInterval(){},console:{warn(){},error(){}},Date:Clock,Intl,
+    fetch:async url=>({ok:true,json:async()=>url.includes("date.nager.at")?holidays.filter(h=>h.date.startsWith(url.split("/").at(-2))):{unix_ms:now}})
+  });
+  vm.runInContext(fs.readFileSync(require.resolve("../script.js"),"utf8"),ctx);
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  await flush();
+  assert.equal(element("holiday-list-title").textContent,"Feriados del mes · Enero 2027");
+  let html=element("calendar").innerHTML;
+  assert.match(html, /class='holiday-inamovible holiday-past'[^>]*><button[^>]*data-holiday-date='2027-01-01'[^>]*Ya pasó/);
+  assert.match(html, /class='holiday-inamovible today'[^>]*><button[^>]*data-holiday-date='2027-01-02'/);
+  assert.match(html, /class='holiday-inamovible'[^>]*><button[^>]*data-holiday-date='2027-01-03'/);
+  assert.match(element("holidayList").innerHTML,/is-past.*bullet-past.*Año Nuevo.*Ya pasó/);
+  assert.match(element("holidayList").innerHTML,/is-today.*Feriado ficticio de hoy.*Hoy/);
+  element("prevMonth").onclick(); await flush();
+  assert.equal(element("holiday-list-title").textContent,"Feriados del mes · Diciembre 2026");
+  assert.match(element("calendar").innerHTML,/holiday-past[^>]*><button[^>]*data-holiday-date='2026-12-25'/);
+  element("nextMonth").onclick(); await flush();
+  element("nextMonth").onclick(); await flush();
+  assert.equal(element("holiday-list-title").textContent,"Feriados del mes · Febrero 2027");
+  assert.match(element("calendar").innerHTML,/class='holiday-inamovible'[^>]*><button[^>]*data-holiday-date='2027-02-08'/);
+  assert.doesNotMatch(element("holidayList").innerHTML,/Ya pasó/);
+  element("prevMonth").onclick(); await flush();
+  // Al cambiar de día se recalcula el estado sin recargar manualmente.
+  now=new Date(2027,0,3,12).getTime();
+  vm.runInContext("updateTime()",ctx); await flush();
+  assert.match(element("calendar").innerHTML,/holiday-past[^>]*><button[^>]*data-holiday-date='2027-01-02'/);
+  assert.match(element("calendar").innerHTML,/class='holiday-inamovible today'[^>]*><button[^>]*data-holiday-date='2027-01-03'/);
+});

@@ -6,7 +6,7 @@ body {
   --muted: #536872; --line: #dce6e9; --accent: #08776f; --accent-ink: #07645e;
   --accent-soft: #e3f3ef; --on-accent: #fff; --hero: #f6fcfa;
   --sunday: #fcecee; --saturday: #fff4df; --other: #607680;
-  --blue: #2165ba; --green: #208047; --yellow: #e8b348; --danger: #b42336;
+  --past: #dce4e8; --past-ink: #465963; --past-border: #90a2aa; --blue: #2165ba; --green: #208047; --yellow: #e8b348; --danger: #b42336;
   --danger-soft: #fff1f2; --shadow: 0 8px 28px #1e3b4010;
   margin: 0 auto; max-width: 1320px; min-height: 100vh; padding: clamp(.65rem, 2vw, 1.5rem);
   color: var(--ink); background: var(--page);
@@ -18,7 +18,7 @@ body.dark-mode {
   --muted: #a7bec7; --line: #344852; --accent: #71dbc9; --accent-ink: #a0f1e2;
   --accent-soft: #203e3c; --on-accent: #0b2b2b; --hero: #1b3338;
   --sunday: #382932; --saturday: #393323; --other: #91a8b3;
-  --blue: #2f72c0; --green: #207b45; --yellow: #e8b348; --danger: #ffb7c2;
+  --past: #35454f; --past-ink: #c6d5dc; --past-border: #7c929c; --blue: #2f72c0; --green: #207b45; --yellow: #e8b348; --danger: #ffb7c2;
   --danger-soft: #432632; --shadow: 0 8px 28px #0003;
   color-scheme: dark;
 }
@@ -101,6 +101,10 @@ body.dark-mode .theme-icon-sun { display: block; }
 .holiday-inamovible span,.bullet-inamovible { background: var(--blue); }
 .holiday-trasladable span,.bullet-trasladable { background: var(--green); }
 .holiday-puente span,.bullet-puente { background: var(--yellow); color: #2a2415; }
+/* Vencidos: tono neutro y contorno discontinuo, sin depender solo del color. */
+#calendar td.holiday-past span,.bullet-past {
+  background: var(--past); color: var(--past-ink); border: 1px dashed var(--past-border);
+}
 .holiday-name { display: none; }
 .holiday-status,.selected-holiday { color: var(--muted); font-size: .83rem; margin: .35rem 0; }
 .holiday-status:empty { display: none; }
@@ -130,6 +134,11 @@ body.dark-mode .theme-icon-sun { display: block; }
 .holiday-list-item { display: flex; align-items: center; gap: .7rem; padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .7rem; font-size: .88rem; line-height: 1.3; }
 .holiday-list-day { display: flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; flex: 0 0 2.2rem; border-radius: .6rem; color: #fff; font-weight: 780; font-variant-numeric: tabular-nums; }
 .holiday-list-day.bullet-puente { color: #2a2415; }
+.holiday-list-day.bullet-past { color: var(--past-ink); }
+.holiday-list-item.is-past { background: var(--surface-soft); color: var(--past-ink); }
+.holiday-list-item.is-today { border-color: var(--accent); }
+.holiday-state { margin-left: auto; flex: none; white-space: nowrap; font-size: .69rem; font-weight: 700; padding: .18rem .45rem; border-radius: .45rem; background: var(--past); color: var(--past-ink); }
+.is-today .holiday-state { background: var(--accent-soft); color: var(--accent-ink); }
 .holiday-list-name { min-width: 0; overflow-wrap: anywhere; }
 .holiday-list-weekday { display: block; font-size: .72rem; color: var(--muted); font-weight: 650; text-transform: capitalize; }
 .holiday-list-empty { padding: .65rem; border: 1px dashed var(--line); border-radius: .7rem; color: var(--muted); font-size: .85rem; }
