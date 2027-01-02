@@ -1,12 +1,12 @@
-const CACHE_NAME = "horario-pwa-v54";
+const CACHE_NAME = "horario-pwa-v55";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=54",
-  "./script.js?v=54",
-  "./assets/js/horario-utils.js?v=54",
-  "./assets/js/horario-tools.js?v=54",
-  "./assets/js/horario-update.js?v=54",
+  "./styles.css?v=55",
+  "./script.js?v=55",
+  "./assets/js/horario-utils.js?v=55",
+  "./assets/js/horario-tools.js?v=55",
+  "./assets/js/horario-update.js?v=55",
   "./manifest.webmanifest",
   "./app-icon.svg"
 ];

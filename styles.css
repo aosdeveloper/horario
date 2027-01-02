@@ -211,15 +211,15 @@ body.dark-mode .theme-icon-sun { display: block; }
   .solar-info { grid-column: 1/-1; grid-row: 2; }
 }
 @media (max-width: 520px) {
-  /* Dejar todo el ancho a los botones y reservar una fila para el mes. */
-  #calendar-controls {
-    grid-template-columns: repeat(5,minmax(0,1fr));
-    grid-template-areas: "caption caption caption caption caption" "prev-year prev-month next-month next-year today";
-    gap: .35rem;
-  }
-  #calendar-title { font-size: 1.35rem; margin: .15rem 0 .25rem; }
-  #calendar-controls .btn { width: 100%; min-width: 35.2px; min-height: 38.4px; padding-inline: .24rem; }
+  /* Mantener la misma fila de navegación de escritorio, sin partir el título. */
+  #calendar-controls { gap: .2rem; grid-template-columns: auto auto minmax(0,1fr) auto auto auto; }
+  #calendar-title { font-size: clamp(.95rem,4.2vw,1.2rem); white-space: nowrap; margin: 0; }
+  #calendar-controls .btn { min-width: 35.2px; min-height: 38.4px; padding-inline: .24rem; }
   #calendar-controls #goToday { padding-inline: .28rem; }
+}
+@media (max-width: 360px) {
+  #calendar-controls { gap: .15rem; }
+  #calendar-controls .btn { min-width: 30px; padding-inline: .16rem; }
 }
 @media (max-width: 440px) {
   body { padding: .5rem; }
