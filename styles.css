@@ -81,10 +81,16 @@ body.dark-mode .theme-icon-sun { display: block; }
 .section-icon svg,.tool-symbol svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 
 /* Calendar: soft individual date tiles, accessible holiday colors, distinct today. */
-#calendar-controls { display: grid; grid-template-columns: auto auto minmax(0,1fr) auto auto auto; align-items: center; gap: .3rem; margin-bottom: .65rem; }
-#calendar-controls .btn { min-width: 31px; min-height: 34px; padding: .25rem .45rem; font-size: 1.05rem; }
+#calendar-controls { display: grid; grid-template-columns: auto auto minmax(0,1fr) auto auto auto; grid-template-areas: "prev-year prev-month caption next-month next-year today"; align-items: center; gap: .4rem; margin-bottom: .8rem; }
+#calendar-controls .btn { min-width: 48px; min-height: 48px; padding: .25rem .6rem; font-size: 1.65rem; line-height: 1; font-weight: 700; border-radius: .75rem; }
+#prevYear { grid-area: prev-year; }
+#prevMonth { grid-area: prev-month; }
+#calendar-title { grid-area: caption; }
+#nextMonth { grid-area: next-month; }
+#nextYear { grid-area: next-year; }
+#goToday { grid-area: today; }
 #calendar-title { text-align: center; font-size: clamp(1.1rem, 2.1vw, 1.6rem); line-height: 1.15; font-weight: 750; letter-spacing: -.025em; }
-#calendar-controls #goToday { color: var(--accent-ink); background: var(--accent-soft); font-size: .8rem; padding-inline: .6rem; }
+#calendar-controls #goToday { color: var(--accent-ink); background: var(--accent-soft); font-size: .9rem; padding-inline: .8rem; }
 #calendar table { width: 100%; table-layout: fixed; border: 0; border-collapse: separate; border-spacing: .2rem; text-align: center; margin: 0; }
 #calendar th,#calendar td { width: 14.285%; text-align: center; }
 #calendar th { color: var(--muted); font-size: .72rem; text-transform: uppercase; font-weight: 750; padding: .25rem 0 .35rem; }
@@ -204,6 +210,17 @@ body.dark-mode .theme-icon-sun { display: block; }
   .clock-meta { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
   .solar-info { grid-column: 1/-1; grid-row: 2; }
 }
+@media (max-width: 520px) {
+  /* Dejar todo el ancho a los botones y reservar una fila para el mes. */
+  #calendar-controls {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    grid-template-areas: "caption caption caption caption caption" "prev-year prev-month next-month next-year today";
+    gap: .35rem;
+  }
+  #calendar-title { font-size: 1.35rem; margin: .15rem 0 .25rem; }
+  #calendar-controls .btn { width: 100%; min-width: 44px; min-height: 48px; padding-inline: .3rem; }
+  #calendar-controls #goToday { padding-inline: .35rem; }
+}
 @media (max-width: 440px) {
   body { padding: .5rem; }
   .clock-header,.dashboard-card { padding: .65rem; border-radius: 1rem; }
@@ -215,10 +232,6 @@ body.dark-mode .theme-icon-sun { display: block; }
   .clock-meta > div,.details small { font-size: .75rem; }
   .meta-label { font-size: .63rem; }
   .solar-times { font-size: .73rem; gap: .2rem .5rem; }
-  #calendar-controls { gap: .2rem; }
-  #calendar-controls .btn { padding-inline: .3rem; min-width: 27px; }
-  #calendar-title { font-size: 1.05rem; }
-  #calendar-controls #goToday { padding-inline: .35rem; }
   #calendar table { border-spacing: .16rem; }
   #calendar td { height: 35px; }
   .holiday-summary { grid-template-columns: minmax(0,1fr); }
@@ -233,5 +246,4 @@ body.dark-mode .theme-icon-sun { display: block; }
 @media (pointer: coarse) {
   .tool-card.is-collapsed .tool-toggle { min-height: 44px; }
   .btn { min-height: 44px; }
-  #calendar-controls .btn { min-height: 40px; }
 }
