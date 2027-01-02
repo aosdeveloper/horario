@@ -156,10 +156,10 @@ test("los feriados pasados se distinguen de hoy y los futuros; el título sigue 
   assert.match(element("calendar").innerHTML,/class='holiday-inamovible today'[^>]*><button[^>]*data-holiday-date='2027-01-03'/);
 });
 
-test("la navegación del calendario tiene botones de al menos 48 px de alto y se reorganiza en móvil",()=>{
+test("la navegación del calendario tiene botones reducidos un 20 % (38,4 px de alto) y se reorganiza en móvil",()=>{
   const css=fs.readFileSync(require.resolve("../styles.css"),"utf8");
-  assert.match(css,/#calendar-controls \.btn\s*\{[^}]*min-width:\s*48px;[^}]*min-height:\s*48px/);
+  assert.match(css,/#calendar-controls \.btn\s*\{[^}]*min-width:\s*38\.4px;[^}]*min-height:\s*38\.4px/);
   assert.match(css,/grid-template-areas:\s*"caption caption caption caption caption"\s*"prev-year prev-month next-month next-year today"/);
-  assert.match(css,/#calendar-controls \.btn\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*48px/);
-  assert.doesNotMatch(css,/#calendar-controls \.btn\s*\{[^}]*min-height:\s*(?:[1-3]\d|4[0-7])px/);
+  assert.match(css,/#calendar-controls \.btn\s*\{[^}]*min-width:\s*35\.2px;[^}]*min-height:\s*38\.4px/);
+  assert.match(css,/#calendar-controls \.btn\s*\{[^}]*font-size:\s*1\.32rem/);
 });
