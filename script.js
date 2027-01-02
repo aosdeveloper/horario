@@ -103,7 +103,7 @@
 
       function syncThemeColor(theme) {
         if (themeColorMeta) {
-          themeColorMeta.setAttribute('content', theme === 'dark-mode' ? '#0f172a' : '#198754');
+          themeColorMeta.setAttribute('content', theme === 'dark-mode' ? '#101923' : '#f2f6f7');
         }
       }
 

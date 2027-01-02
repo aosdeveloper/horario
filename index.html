@@ -1,21 +1,20 @@
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#198754" />
-    <meta name="horario-version" content="50" />
-    <title>Hora actual + Calendario</title>
+    <meta name="theme-color" content="#f2f6f7" />
+    <meta name="horario-version" content="51" />
+    <title>Horario · Reloj y calendario</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="./styles.css?v=50" />
+    <link rel="stylesheet" href="./styles.css?v=51" />
   </head>
   <body class="light-mode">
     <!-- RELOJ -->
-    <div class="clock-header text-center">
+    <header class="clock-header">
       <div class="header-top">
-        <div class="date text-secondary">-</div>
+        <div class="header-date"><div class="app-brand"><span class="brand-mark" aria-hidden="true"></span> Horario</div><div class="date">-</div></div>
         <div class="app-controls">
           <button class="btn btn-success btn-toggle" id="themeToggle" aria-label="Activar modo oscuro" title="Activar modo oscuro">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5v3m-1.5-1.5h3M20 8v2m-1-1h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -27,26 +26,29 @@
           <button class="btn btn-primary d-none" id="installAppBtn">Instalar app</button>
         </div>
       </div>
-      <div class="timezone">
-        <h5 class="mb-0">Zona horaria: <strong id="timezone">-</strong></h5>
-        <p class="fs-5 mb-0">
-          <span title="Horarios aproximados, calculados para Mendoza">Mendoza:</span> Amanecer: <strong id="sunrise">-</strong> &nbsp;|&nbsp; Atardecer: <strong id="sunset">-</strong>
-        </p>
+      <div class="time-container">Cargando...</div>
+      <div class="clock-meta">
+        <div class="timezone"><span class="meta-label">Zona horaria</span><strong id="timezone">-</strong></div>
+        <div class="solar-info" title="Horarios aproximados, calculados para Mendoza">
+          <span class="meta-label">Sol · Mendoza</span>
+          <div class="solar-times">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 3v4M4 8l3 3m13-3-3 3M12 11V8m-2 2 2-2 2 2"/></svg> Amanecer <strong id="sunrise">-</strong></span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 3v4M4 8l3 3m13-3-3 3M12 8v3m-2-2 2 2 2-2"/></svg> Atardecer <strong id="sunset">-</strong></span>
+          </div>
+        </div>
+        <div class="details"><span class="meta-label">Sincronización · <span id="app-version">v51</span></span><small>Diferencia NTP: <span id="diff">-</span> s</small><span id="app-update-status" class="app-update-status" role="status"></span></div>
       </div>
-
-      <div class="time-container display-1 fw-bold">Cargando...</div>
-      <div class="details"><small>Diferencia con el servidor NTP: <span id="diff">-</span> segundos · <span id="app-version">v50</span></small><span id="app-update-status" class="app-update-status" role="status"></span></div>
-    </div>
-    <hr class="calendar-divider">
+    </header>
     <!-- LAYOUT DE DOS COLUMNAS -->
-    <div class="row gx-4 gy-2" style="margin: 0px;">
+    <main class="dashboard-grid">
       <!-- Columna izquierda: Calendario -->
-      <div class="col-12 col-md-7 col-custom-left">
-        <div class="d-flex justify-content-center align-items-center mb-2" id="calendar-controls">
+      <section class="dashboard-card calendar-card" aria-label="Calendario">
+        <div class="section-kicker"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></span> Calendario</div>
+        <div id="calendar-controls">
           <button class="btn btn-outline-primary" id="prevYear" aria-label="Año anterior" title="Año anterior">&laquo;</button>
-          <button class="btn btn-outline-primary me-2" id="prevMonth" aria-label="Mes anterior" title="Mes anterior">&lsaquo;</button>
-          <span id="calendar-title" class="fw-bold h2"></span>
-          <button class="btn btn-outline-primary ms-2" id="nextMonth" aria-label="Mes siguiente" title="Mes siguiente">&rsaquo;</button>
+          <button class="btn btn-outline-primary" id="prevMonth" aria-label="Mes anterior" title="Mes anterior">&lsaquo;</button>
+          <h2 id="calendar-title"></h2>
+          <button class="btn btn-outline-primary" id="nextMonth" aria-label="Mes siguiente" title="Mes siguiente">&rsaquo;</button>
           <button class="btn btn-outline-primary" id="nextYear" aria-label="Año siguiente" title="Año siguiente">&raquo;</button>
           <button class="btn btn-outline-primary" id="goToday">Hoy</button>
         </div>
@@ -54,12 +56,13 @@
         <button id="retryHolidays" class="btn btn-sm btn-outline-primary mb-2" type="button" hidden>Reintentar</button>
         <div id="calendar" class="table-responsive"></div>
         <p id="selectedHoliday" class="selected-holiday" role="status" aria-live="polite" hidden></p>
-        <section class="tools-section" id="tools-section" aria-labelledby="tools-title">
-          <h2 class="tools-title" id="tools-title">Herramientas</h2>
+      </section>
+      <section class="tools-section" id="tools-section" aria-labelledby="tools-title">
+          <h2 class="tools-title" id="tools-title">Herramientas <span>Accesos rápidos</span></h2>
           <section class="tool-card is-collapsed" id="timer-tool" aria-labelledby="timer-title">
             <h3 id="timer-title" class="tool-toggle-title">
               <button id="timer-toggle" class="tool-toggle" type="button" aria-expanded="false" aria-controls="timer-panel" aria-label="Temporizador y alarma">
-                <span class="tool-name-full">Temporizador y alarma</span><span class="tool-name-compact" aria-hidden="true">Temporizador</span>
+                <span class="tool-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 3V2m5 4 2-2m-7 5v4l3 2"/></svg></span><span class="tool-name-full">Temporizador y alarma</span><span class="tool-name-compact" aria-hidden="true">Temporizador</span>
                 <span id="timer-toggle-label" class="tool-toggle-label" aria-hidden="true">Mostrar</span>
               </button>
             </h3>
@@ -95,7 +98,7 @@
           <section class="tool-card is-collapsed" id="weather-tool" aria-labelledby="weather-title">
             <h3 id="weather-title" class="tool-toggle-title">
               <button id="weather-toggle" class="tool-toggle" type="button" aria-expanded="false" aria-controls="weather-panel" aria-label="Pronóstico del tiempo">
-                <span class="tool-name-full">Pronóstico del tiempo</span><span class="tool-name-compact" aria-hidden="true">Pronóstico</span>
+                <span class="tool-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17a4 4 0 0 1 .4-8A6 6 0 0 1 17 10a3.5 3.5 0 1 1 1 7H5ZM15 3v2m5 0-2 2"/></svg></span><span class="tool-name-full">Pronóstico del tiempo</span><span class="tool-name-compact" aria-hidden="true">Pronóstico</span>
                 <span id="weather-toggle-label" class="tool-toggle-label" aria-hidden="true">Mostrar</span>
               </button>
             </h3>
@@ -124,10 +127,10 @@
             </div>
           </section>
         </section>
-      </div>
 
       <!-- Columna derecha: Próximo feriado + leyenda + lista -->
-      <div class="col-12 col-md-5 col-custom-right">
+      <aside class="dashboard-card col-custom-right holiday-card" aria-label="Feriados">
+        <div class="section-kicker"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V3m0 2c4-4 9 4 14 0v11c-5 4-10-4-14 0"/></svg></span> Feriados · Argentina</div>
         <div class="holiday-summary mb-3">
           <div id="nextHolidayCard" class="p-3 d-flex align-items-start"></div>
           <div class="holiday-legend">
@@ -140,16 +143,14 @@
           </div>
         </div>
 
-        <h6 class="fw-bold mb-2">Feriados del mes</h6>
+        <h2 class="holiday-list-title">Feriados del mes</h2>
         <ul id="holidayList" class="list-unstyled small"></ul>
-      </div>
-    </div>
+      </aside>
+    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="./assets/js/horario-utils.js?v=50"></script>
-    <script src="./script.js?v=50"></script>
-    <script src="./assets/js/horario-tools.js?v=50"></script>
-    <script src="./assets/js/horario-update.js?v=50"></script>
+    <script src="./assets/js/horario-utils.js?v=51"></script>
+    <script src="./script.js?v=51"></script>
+    <script src="./assets/js/horario-tools.js?v=51"></script>
+    <script src="./assets/js/horario-update.js?v=51"></script>
   </body>
 </html>

@@ -85,3 +85,22 @@ test("la hoja de estilos versionada también se guarda para uso sin conexión", 
   assert.ok(cssPath, "Versionar el CSS evita mostrar los estilos anteriores desde la caché");
   assert.ok(sw.includes(JSON.stringify(cssPath)), "El CSS versionado debe formar parte del app shell");
 });
+
+test("el tablero pone calendario y feriados arriba y herramientas en una fila completa", () => {
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const css = fs.readFileSync(require.resolve("../styles.css"), "utf8");
+  assert.match(html, /<main class="dashboard-grid">/);
+  assert.match(css, /grid-template-areas:\s*"calendar holidays"\s*"tools tools"/);
+  assert.match(css, /grid-template-areas:\s*"calendar"\s*"tools"\s*"holidays"/);
+  assert.match(css, /\.tool-card:not\(\.is-collapsed\)\s*\{\s*grid-column:\s*1\/-1/);
+  assert.doesNotMatch(css, /overflow-y:\s*hidden/);
+});
+
+test("la interfaz visual no depende de recursos externos para funcionar sin conexión", () => {
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  const css = fs.readFileSync(require.resolve("../styles.css"), "utf8");
+  assert.doesNotMatch(html, /<(?:script|link)[^>]+(?:src|href)="https?:/i);
+  assert.doesNotMatch(css, /@import\b|url\(\s*['"]?https?:/i);
+  assert.match(css, /body\.dark-mode\s*\{/);
+  assert.match(css, /\[hidden\],\s*\.d-none\s*\{\s*display:\s*none/);
+});
