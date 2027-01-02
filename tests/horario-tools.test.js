@@ -134,8 +134,31 @@ test("pronóstico redondea la ubicación y usa variables y unidades documentadas
   assert.throws(()=>parseWeather({}));
 });
 
-test("pronóstico funciona sin solicitar ubicación hasta que se pulse el botón, y maneja fallos", async () => {
+function mockWeatherClock(page) {
+  let now = new Date(2027, 0, 2, 12, 0).getTime(), counter = 0;
+  const originalNow = Date.now, timers = new Map();
+  Date.now = () => now;
+  page.win.setTimeout = (fn, delay) => {
+    const id = ++counter;
+    timers.set(id, {fn, due: now + delay});
+    return id;
+  };
+  page.win.clearTimeout = id => timers.delete(id);
+  return {
+    timers,
+    advance(ms) {
+      now += ms;
+      for (const [id, timer] of [...timers]) {
+        if (timer.due <= now && timers.delete(id)) timer.fn();
+      }
+    },
+    restore() { Date.now = originalNow; }
+  };
+}
+test("pronóstico funciona sin solicitar ubicación hasta que se pulse el botón, y maneja fallos", async (t) => {
   const page = fakePage(), requests = [];
+  const clock = mockWeatherClock(page);
+  t.after(clock.restore);
   let geolocationRequests = 0, fail = false;
   page.win.fetch = async (url) => {requests.push(url); if(fail) throw new Error("offline"); return {ok:true,json:async()=>weatherFixture};};
   page.win.navigator.geolocation = {getCurrentPosition(success){geolocationRequests++;success({coords:{latitude:-33.112345,longitude:-68.23456}});}};
@@ -149,7 +172,7 @@ test("pronóstico funciona sin solicitar ubicación hasta que se pulse el botón
   assert.match(requests[0], /latitude=-32.89/);
   assert.equal(page.element("weather-temp").textContent, "28°");
   page.element("weather-toggle").listeners.click();
-  page.intervals[0].f();
+  assert.equal(clock.timers.size,0);
   assert.equal(requests.length,1);
   page.element("weather-toggle").listeners.click();
   assert.equal(requests.length,1);
@@ -167,6 +190,74 @@ test("pronóstico funciona sin solicitar ubicación hasta que se pulse el botón
   await new Promise(setImmediate);
   assert.equal(page.element("weather-result").hidden,true);
   assert.match(page.element("weather-status").textContent,/No se pudo cargar/);
+});
+
+test("pronóstico se consulta cada diez minutos y recupera la actualización tras suspensión", async (t) => {
+  const page = fakePage(), requests = [];
+  const clock = mockWeatherClock(page);
+  t.after(clock.restore);
+  let fail = false;
+  page.win.fetch = async (url, options) => {
+    requests.push({url, options});
+    if (fail) throw new Error("offline");
+    return {ok:true,json:async()=>weatherFixture};
+  };
+  initWeather(page.win,page.doc);
+  clock.advance(600000);
+  assert.equal(requests.length,0);
+  page.element("weather-toggle").listeners.click();
+  await new Promise(setImmediate);
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].options.cache,"no-store");
+  clock.advance(599999);
+  assert.equal(requests.length,1);
+  clock.advance(1);
+  await new Promise(setImmediate);
+  assert.equal(requests.length,2);
+  page.doc.hidden = true;
+  page.events.get("visibilitychange")();
+  clock.advance(1200000);
+  assert.equal(requests.length,2);
+  assert.equal(clock.timers.size,0);
+  page.doc.hidden = false;
+  page.events.get("visibilitychange")();
+  page.events.get("focus")(); // no overlapping request
+  await new Promise(setImmediate);
+  assert.equal(requests.length,3);
+  page.element("weather-toggle").listeners.click();
+  clock.advance(600000);
+  assert.equal(requests.length,3);
+  fail = true;
+  page.element("weather-toggle").listeners.click();
+  await new Promise(setImmediate);
+  assert.equal(requests.length,4);
+  assert.match(page.element("weather-status").textContent,/último pronóstico/);
+  assert.equal(clock.timers.size,1);
+  // The last attempt failed, so focus does not cause a request storm.
+  page.events.get("focus")();
+  assert.equal(requests.length,4);
+  fail = false;
+  clock.advance(600000);
+  await new Promise(setImmediate);
+  assert.equal(requests.length,5);
+  assert.match(page.element("weather-status").textContent,/Actualizado/);
+  page.element("weather-refresh").listeners.click();
+  await new Promise(setImmediate);
+  assert.equal(requests.length,6);
+  clock.advance(599999);
+  assert.equal(requests.length,6);
+  clock.advance(1);
+  await new Promise(setImmediate);
+  assert.equal(requests.length,7);
+});
+
+test("accesos oficiales de alertas no se presentan como notificaciones integradas", () => {
+  const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+  assert.match(html,/Alertas oficiales · Mendoza/);
+  assert.match(html,/https:\/\/mxm\.mendoza\.gov\.ar\//);
+  assert.match(html,/https:\/\/www\.argentina\.gob\.ar\/smn/);
+  assert.match(html,/https:\/\/www\.mendoza\.gov\.ar\/contingencias\//);
+  assert.match(html,/no se reciben alertas automáticamente en Horario/);
 });
 
 test("Herramientas aparece debajo del calendario y se guarda el script PWA versionado", () => {

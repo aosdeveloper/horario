@@ -7,6 +7,7 @@
   const TIMER_KEY = "horario.timer.v1";
   const MENDOZA = { latitude: -32.89, longitude: -68.85 };
   const MAX_DURATION = 10080;
+  const WEATHER_REFRESH_MS = 10 * 60 * 1000;
 
   function durationDeadline(minutes, now = Date.now()) {
     const n = Number(minutes);
@@ -351,6 +352,7 @@
     const status = el("weather-status"), label = el("weather-location"), results = el("weather-result");
     const panel = el("weather-panel");
     let coords = MENDOZA, custom = false, version = 0, locating = false, lastSuccess = 0, firstOpen = true;
+    let lastAttempt = null, refreshTimer = null;
 
     function render(data) {
       const c = data.current;
@@ -382,7 +384,24 @@
       results.hidden = false;
     }
 
+    function clearRefreshTimer() {
+      if (refreshTimer !== null) win.clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
+
+    // Anchor each refresh to the last request, not the page's startup time.
+    // Resume immediately after a long suspension, without polling while hidden.
+    function scheduleRefresh() {
+      clearRefreshTimer();
+      if (panel.hidden || doc.hidden || refresh.disabled) return;
+      const delay = lastAttempt === null ? 0 : WEATHER_REFRESH_MS - (Date.now() - lastAttempt);
+      if (delay <= 0) load();
+      else refreshTimer = win.setTimeout(scheduleRefresh, Math.min(delay, WEATHER_REFRESH_MS));
+    }
+
     async function load() {
+      clearRefreshTimer();
+      lastAttempt = Date.now();
       const token = ++version;
       status.textContent = "Consultando el pronóstico…";
       refresh.disabled = true;
@@ -390,7 +409,7 @@
       try {
         controller = new AbortController();
         timeout = win.setTimeout(() => controller.abort(), 12000);
-        const response = await win.fetch(weatherUrl(coords), { signal: controller.signal });
+        const response = await win.fetch(weatherUrl(coords), { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = parseWeather(await response.json());
         if (token !== version) return;
@@ -403,7 +422,10 @@
           : "No se pudo actualizar. Se muestra el último pronóstico de esta sesión.";
       } finally {
         if (timeout) win.clearTimeout(timeout);
-        if (token === version) refresh.disabled = false;
+        if (token === version) {
+          refresh.disabled = false;
+          scheduleRefresh();
+        }
       }
     }
 
@@ -445,13 +467,10 @@
       try { win.localStorage.removeItem("horario.weather.useLocation"); } catch (_) {}
       setLocation(MENDOZA, false);
     });
-    // Fetch only when the forecast is requested, and pause periodic refreshes while hidden.
-    const refreshIfStale = () => {
-      if (!panel.hidden && !doc.hidden && Date.now() - lastSuccess >= 30 * 60000 && !refresh.disabled) load();
-    };
+    // Do not request weather or geolocation until the forecast is opened.
     bindDisclosure(doc, "weather", expanded => {
+      scheduleRefresh();
       if (!expanded) return;
-      refreshIfStale();
       if (!firstOpen) return;
       firstOpen = false;
       // Remember only the preference, not coordinates; do not prompt on startup.
@@ -463,7 +482,9 @@
         }
       } catch (_) {}
     });
-    win.setInterval(refreshIfStale, 30 * 60000);
+    doc.addEventListener("visibilitychange", scheduleRefresh);
+    win.addEventListener("pageshow", scheduleRefresh);
+    win.addEventListener("focus", scheduleRefresh);
   }
 
   function init(win, doc) { initTimer(win, doc); initWeather(win, doc); }

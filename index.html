@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f2f6f7" />
-    <meta name="horario-version" content="55" />
+    <meta name="horario-version" content="56" />
     <title>Horario · Reloj y calendario</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=55" />
+    <link rel="stylesheet" href="./styles.css?v=56" />
   </head>
   <body class="light-mode">
     <!-- RELOJ -->
@@ -36,7 +36,7 @@
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 3v4M4 8l3 3m13-3-3 3M12 8v3m-2-2 2 2 2-2"/></svg> Atardecer <strong id="sunset">-</strong></span>
           </div>
         </div>
-        <div class="details"><span class="meta-label">Sincronización · <span id="app-version">v55</span></span><small>Diferencia NTP: <span id="diff">-</span> s</small><span id="app-update-status" class="app-update-status" role="status"></span></div>
+        <div class="details"><span class="meta-label">Sincronización · <span id="app-version">v56</span></span><small>Diferencia NTP: <span id="diff">-</span> s</small><span id="app-update-status" class="app-update-status" role="status"></span></div>
       </div>
     </header>
     <!-- LAYOUT DE DOS COLUMNAS -->
@@ -123,6 +123,16 @@
                 <button id="weather-refresh" class="btn btn-outline-primary btn-sm" type="button">Actualizar</button>
                 <button id="weather-default" class="btn btn-outline-primary btn-sm" type="button" hidden>Volver a Mendoza</button>
               </div>
+              <p class="tool-note">Consulta automática cada 10 min con el pronóstico abierto. Al volver, se actualiza si corresponde.</p>
+              <section class="weather-alert-links" aria-label="Alertas oficiales de Mendoza">
+                <h4>Alertas oficiales · Mendoza</h4>
+                <p class="tool-note">Consultá los avisos vigentes en los canales oficiales; no se reciben alertas automáticamente en Horario.</p>
+                <div class="tool-actions">
+                  <a class="btn btn-outline-primary btn-sm" href="https://mxm.mendoza.gov.ar/" target="_blank" rel="noopener noreferrer">Mendoza por Mí ↗</a>
+                  <a class="btn btn-outline-primary btn-sm" href="https://www.argentina.gob.ar/smn" target="_blank" rel="noopener noreferrer">Alertas SMN ↗</a>
+                  <a class="btn btn-outline-primary btn-sm" href="https://www.mendoza.gov.ar/contingencias/" target="_blank" rel="noopener noreferrer">Contingencias Climáticas ↗</a>
+                </div>
+              </section>
               <p class="tool-note">Al usar tu ubicación, se envían coordenadas aproximadas al proveedor. Fuente: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (datos bajo CC BY 4.0, uso no comercial).</p>
             </div>
           </section>
@@ -149,9 +159,9 @@
       </aside>
     </main>
 
-    <script src="./assets/js/horario-utils.js?v=55"></script>
-    <script src="./script.js?v=55"></script>
-    <script src="./assets/js/horario-tools.js?v=55"></script>
-    <script src="./assets/js/horario-update.js?v=55"></script>
+    <script src="./assets/js/horario-utils.js?v=56"></script>
+    <script src="./script.js?v=56"></script>
+    <script src="./assets/js/horario-tools.js?v=56"></script>
+    <script src="./assets/js/horario-update.js?v=56"></script>
   </body>
 </html>

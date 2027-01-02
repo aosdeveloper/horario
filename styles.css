@@ -188,6 +188,10 @@ body.dark-mode .theme-icon-sun { display: block; }
 .tool-input-row { display: flex; align-items: stretch; gap: .35rem; }
 .timer-form input { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-soft); color: var(--ink); font-size: .88rem; padding: .4rem .5rem; }
 .timer-form .btn { padding-inline: .55rem; font-size: .82rem; }
+.weather-alert-links { margin-top: .8rem; padding: .65rem .7rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface-soft); }
+.weather-alert-links h4 { font-size: .85rem; font-weight: 730; margin: 0; }
+.weather-alert-links .tool-actions { margin-top: .45rem; }
+.weather-alert-links .btn { text-decoration: none; }
 .weather-now { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; background: var(--surface-soft); border: 1px solid var(--line); border-radius: .85rem; padding: .7rem .8rem; margin: .5rem 0 .65rem; }
 .weather-icon { font-size: 2.4rem; line-height: 1.2; }
 .weather-temp { font-size: 2.5rem; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
